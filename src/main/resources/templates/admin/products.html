@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kelola Produk - Admin SawitMart</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-light">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-success shadow-sm">
+      <div class="container">
+        <a class="navbar-brand fw-bold" th:href="@{/admin/dashboard}"
+          >SawitMart Admin</a
+        >
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#adminNavbar"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="adminNavbar">
+          <ul class="navbar-nav me-auto">
+            <li class="nav-item">
+              <a class="nav-link" th:href="@{/admin/dashboard}">Dashboard</a>
+            </li>
+            <li class="nav-item">
+              <a
+                class="nav-link active fw-semibold"
+                th:href="@{/admin/products}"
+                >Kelola Produk</a
+              >
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" th:href="@{/admin/transactions}"
+                >Daftar Transaksi</a
+              >
+            </li>
+          </ul>
+          <div class="d-flex align-items-center gap-3 text-white">
+            <span
+              class="small"
+              th:text="${session.userName != null ? 'Halo, ' + session.userName : 'Admin'}"
+              >Admin</span
+            >
+            <a class="btn btn-outline-light btn-sm" th:href="@{/logout}"
+              >Logout</a
+            >
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container py-4">
+      <div
+        class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2"
+      >
+        <div>
+          <h2 class="fw-bold mb-0">Kelola Produk SawitMart</h2>
+          <p class="text-muted mb-0">
+            Tambah, ubah, dan hapus katalog produk olahan kelapa sawit.
+          </p>
+        </div>
+        <form class="d-flex gap-2" th:action="@{/admin/products}" method="get">
+          <input
+            type="text"
+            name="keyword"
+            class="form-control"
+            placeholder="Cari nama produk..."
+            th:value="${keyword}"
+          />
+          <button type="submit" class="btn btn-success">Cari</button>
+          <a
+            th:if="${keyword != null and !keyword.isBlank()}"
+            th:href="@{/admin/products}"
+            class="btn btn-outline-secondary"
+            >Reset</a
+          >
+        </form>
+      </div>
+
+      <!-- Pesan Notifikasi -->
+      <div
+        th:if="${successMessage}"
+        class="alert alert-success alert-dismissible fade show"
+        role="alert"
+      >
+        <span th:text="${successMessage}">Berhasil</span>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="alert"
+        ></button>
+      </div>
+      <div
+        th:if="${errorMessage}"
+        class="alert alert-danger alert-dismissible fade show"
+        role="alert"
+      >
+        <span th:text="${errorMessage}">Terjadi kesalahan</span>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="alert"
+        ></button>
+      </div>
+
+      <div class="row g-4">
+        <!-- Form Tambah / Edit Produk -->
+        <div class="col-lg-4">
+          <div class="card shadow-sm border-0">
+            <div
+              class="card-header bg-white fw-bold"
+              th:text="${isEdit} ? 'Edit Produk' : 'Tambah Produk Baru'"
+            >
+              Tambah Produk Baru
+            </div>
+            <div class="card-body">
+              <form
+                th:action="@{/admin/products/save}"
+                th:object="${productForm}"
+                method="post"
+              >
+                <input type="hidden" th:field="*{id}" />
+
+                <div class="mb-3">
+                  <label for="name" class="form-label">Nama Produk</label>
+                  <input
+                    type="text"
+                    id="name"
+                    class="form-control"
+                    th:field="*{name}"
+                    placeholder="Contoh: Minyak Goreng Sawit 1L"
+                    required
+                    maxlength="150"
+                  />
+                </div>
+
+                <div class="mb-3">
+                  <label for="category" class="form-label">Kategori</label>
+                  <input
+                    type="text"
+                    id="category"
+                    class="form-control"
+                    th:field="*{category}"
+                    placeholder="Contoh: Minyak Goreng, Margarin, Sabun"
+                    required
+                    maxlength="100"
+                  />
+                </div>
+
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <label for="price" class="form-label">Harga (Rp)</label>
+                    <input
+                      type="number"
+                      id="price"
+                      class="form-control"
+                      th:field="*{price}"
+                      min="0"
+                      step="100"
+                      required
+                    />
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <label for="stock" class="form-label">Stok</label>
+                    <input
+                      type="number"
+                      id="stock"
+                      class="form-control"
+                      th:field="*{stock}"
+                      min="0"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div class="mb-3">
+                  <label for="image" class="form-label"
+                    >Path / URL Gambar</label
+                  >
+                  <input
+                    type="text"
+                    id="image"
+                    class="form-control"
+                    th:field="*{image}"
+                    placeholder="Contoh: /images/minyak-goreng.jpg"
+                    maxlength="255"
+                  />
+                </div>
+
+                <div class="mb-3">
+                  <label for="description" class="form-label">Deskripsi</label>
+                  <textarea
+                    id="description"
+                    rows="3"
+                    class="form-control"
+                    th:field="*{description}"
+                    placeholder="Deskripsi singkat produk..."
+                  ></textarea>
+                </div>
+
+                <div class="d-grid gap-2">
+                  <button
+                    type="submit"
+                    class="btn btn-success"
+                    th:text="${isEdit} ? 'Simpan Perubahan' : 'Tambah Produk'"
+                  >
+                    Tambah Produk
+                  </button>
+                  <a
+                    th:if="${isEdit}"
+                    th:href="@{/admin/products}"
+                    class="btn btn-outline-secondary"
+                  >
+                    Batal Edit
+                  </a>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabel Daftar Produk -->
+        <div class="col-lg-8">
+          <div class="card shadow-sm border-0">
+            <div
+              class="card-header bg-white fw-bold d-flex justify-content-between align-items-center"
+            >
+              <span>Daftar Produk</span>
+              <span
+                class="badge bg-success"
+                th:text="${#lists.size(products)} + ' Produk'"
+                >0 Produk</span
+              >
+            </div>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>ID</th>
+                    <th>Produk</th>
+                    <th>Kategori</th>
+                    <th>Harga</th>
+                    <th>Stok</th>
+                    <th class="text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr th:if="${#lists.isEmpty(products)}">
+                    <td colspan="6" class="text-center text-muted py-4">
+                      Belum ada produk yang tersedia.
+                    </td>
+                  </tr>
+                  <tr th:each="item : ${products}">
+                    <td th:text="${item.id}">1</td>
+                    <td>
+                      <div class="fw-semibold" th:text="${item.name}">
+                        Nama Produk
+                      </div>
+                      <small class="text-muted" th:text="${item.description}"
+                        >Deskripsi</small
+                      >
+                    </td>
+                    <td>
+                      <span
+                        class="badge text-bg-light border"
+                        th:text="${item.category}"
+                        >Kategori</span
+                      >
+                    </td>
+                    <td
+                      th:text="'Rp ' + ${#numbers.formatDecimal(item.price, 0, 'POINT', 0, 'COMMA')}"
+                    >
+                      Rp 18.000
+                    </td>
+                    <td>
+                      <span
+                        th:class="${item.stock > 0} ? 'badge bg-primary' : 'badge bg-danger'"
+                        th:text="${item.stock}"
+                        >10</span
+                      >
+                    </td>
+                    <td class="text-center text-nowrap">
+                      <a
+                        th:href="@{/admin/products/edit/{id}(id=${item.id})}"
+                        class="btn btn-warning btn-sm me-1"
+                        >Edit</a
+                      >
+                      <form
+                        th:action="@{/admin/products/delete/{id}(id=${item.id})}"
+                        method="post"
+                        class="d-inline"
+                        onsubmit="
+                          return confirm('Yakin ingin menghapus produk ini?');
+                        "
+                      >
+                        <button type="submit" class="btn btn-danger btn-sm">
+                          Hapus
+                        </button>
+                      </form>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>
