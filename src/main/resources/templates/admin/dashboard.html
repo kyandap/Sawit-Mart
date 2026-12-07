@@ -26,7 +26,7 @@
                 <div class="card border-0 shadow-sm">
                     <div class="card-body">
                         <p class="text-muted mb-1">Total Produk</p>
-                        <h2 class="fw-bold">0</h2>
+                        <h2 th:text="${totalProducts}">0</h2>
                     </div>
                 </div>
             </div>
@@ -35,7 +35,7 @@
                 <div class="card border-0 shadow-sm">
                     <div class="card-body">
                         <p class="text-muted mb-1">Total Transaksi</p>
-                        <h2 class="fw-bold">0</h2>
+                        <h2 th:text="${totalTransactions}">0</h2>
                     </div>
                 </div>
             </div>
@@ -44,7 +44,7 @@
                 <div class="card border-0 shadow-sm">
                     <div class="card-body">
                         <p class="text-muted mb-1">Pesanan Menunggu Konfirmasi</p>
-                        <h2 class="fw-bold">0</h2>
+                        <h2 th:text="${pendingTransactions}">0</h2>
                     </div>
                 </div>
             </div>
