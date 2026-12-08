@@ -1,0 +1,11 @@
+# Format: name|category|price|stock|image|description
+Minyak Goreng Sawit 1L|Minyak Goreng|18000.00|50|/images/minyak-goreng-1l.jpg|Minyak goreng kelapa sawit jernih berkualitas kemasan 1 liter
+Minyak Goreng Sawit 2L|Minyak Goreng|35000.00|40|/images/minyak-goreng-2l.jpg|Minyak goreng sawit hemat kemasan pouch 2 liter untuk kebutuhan dapur
+Margarin Sawit Serbaguna 500g|Margarin|15000.00|35|/images/margarin-500g.jpg|Margarin olahan sawit kaya vitamin cocok untuk memanggang dan menumis
+Mentega Putih Sawit 1kg|Margarin|28000.00|25|/images/shortening-1kg.jpg|Shortening berbasis minyak sawit untuk adonan roti dan kue kering
+Sabun Mandi Sawit Alami|Perawatan Tubuh|12000.00|60|/images/sabun-mandi.jpg|Sabun batang berbahan dasar minyak kelapa sawit lembut di kulit
+Sabun Cuci Piring Sawit 800ml|Pembersih Rumah|16500.00|45|/images/sabun-cuci-piring.jpg|Cairan pembersih piring berbahan surfaktan turunan sawit ampuh angkat lemak
+Briket Cangkang Sawit 1kg|Energi & Bahan Bakar|22000.00|30|/images/briket-sawit.jpg|Briket arang dari cangkang kelapa sawit tahan lama dan minim asap
+Lilin Aromaterapi Sawit|Dekorasi|25000.00|20|/images/lilin-sawit.jpg|Lilin berbahan palm wax ramah lingkungan dengan aroma alami menenangkan
+Pupuk Kompos Tandan Sawit 5kg|Pertanian|30000.00|25|/images/kompos-sawit.jpg|Pupuk organik dari tandan kosong kelapa sawit untuk menyuburkan tanaman
+Krimer Nabati Sawit 500g|Bahan Minuman|24000.00|30|/images/krimer-sawit.jpg|Krimer nabati berbasis minyak inti sawit cocok untuk kopi dan teh
