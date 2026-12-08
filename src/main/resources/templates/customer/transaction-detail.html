@@ -1,0 +1,233 @@
+
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Transaksi - SawitMart</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f5f7f5;
+            color: #26352b;
+        }
+
+        header {
+            background: #246b45;
+            color: white;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+        }
+
+        main {
+            max-width: 850px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,.06);
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            margin-top: 0;
+        }
+
+        .info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .info-item {
+            padding-bottom: 12px;
+            border-bottom: 1px solid #e8ece8;
+        }
+
+        .info-item small {
+            display: block;
+            color: #718075;
+            margin-bottom: 6px;
+        }
+
+        .info-item strong {
+            overflow-wrap: anywhere;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            background: #fff1d6;
+            color: #946200;
+            font-size: 13px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 13px 10px;
+            border-bottom: 1px solid #e8ece8;
+            text-align: left;
+        }
+
+        th {
+            color: #52705c;
+        }
+
+        .total {
+            text-align: right;
+            margin-top: 20px;
+            font-size: 20px;
+            font-weight: bold;
+            color: #246b45;
+        }
+
+        .button {
+            display: inline-block;
+            background: #246b45;
+            color: white;
+            text-decoration: none;
+            padding: 12px 18px;
+            border-radius: 7px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        @media (max-width: 600px) {
+            .info {
+                grid-template-columns: 1fr;
+            }
+
+            table {
+                min-width: 550px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>SawitMart</h2>
+    <a th:href="@{/customer/transactions}">Kembali ke Riwayat</a>
+</header>
+
+<main>
+
+    <h1>Detail Transaksi</h1>
+    <p>Informasi lengkap pesanan kamu.</p>
+
+    <section class="card">
+        <h3>Informasi Pesanan</h3>
+
+        <div class="info">
+
+            <div class="info-item">
+                <small>Nomor Invoice</small>
+                <strong th:text="${transaction.invoiceNumber}">
+                    INV-0001
+                </strong>
+            </div>
+
+            <div class="info-item">
+                <small>Tanggal Transaksi</small>
+                <strong th:text="${#temporals.format(transaction.transactionDate, 'dd-MM-yyyy HH:mm')}">
+                    08-12-2026
+                </strong>
+            </div>
+
+            <div class="info-item">
+                <small>Metode Pembayaran</small>
+                <strong th:text="${transaction.paymentMethod}">
+                    Transfer Bank
+                </strong>
+            </div>
+
+            <div class="info-item">
+                <small>Status Transaksi</small>
+                <span class="status"
+                      th:text="${transaction.status}">
+                    PENDING
+                </span>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="card">
+        <h3>Rincian Produk</h3>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nama Produk</th>
+                        <th>Harga</th>
+                        <th>Jumlah</th>
+                        <th>Subtotal</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr th:each="detail : ${transaction.details}">
+
+                        <td th:text="${detail.product.name}">
+                            Nama Produk
+                        </td>
+
+                        <td th:text="${'Rp ' + #numbers.formatDecimal(detail.price, 0, 'POINT', 2, 'COMMA')}">
+                            Rp 0
+                        </td>
+
+                        <td th:text="${detail.quantity}">
+                            1
+                        </td>
+
+                        <td th:text="${'Rp ' + #numbers.formatDecimal(detail.subtotal, 0, 'POINT', 2, 'COMMA')}">
+                            Rp 0
+                        </td>
+
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="total">
+            Total:
+            <span th:text="${'Rp ' + #numbers.formatDecimal(transaction.total, 0, 'POINT', 2, 'COMMA')}">
+                Rp 0
+            </span>
+        </div>
+    </section>
+
+    <a th:href="@{/customer/transactions}" class="button">
+        Kembali ke Riwayat Transaksi
+    </a>
+
+</main>
+
+</body>
+</html>
