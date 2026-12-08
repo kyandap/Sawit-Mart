@@ -11,20 +11,26 @@ import com.sawitmart.sawitmart.exception.InsufficientStockException;
 import com.sawitmart.sawitmart.repository.ProductRepository;
 
 /**
- * Service yang mengelola logika bisnis untuk katalog dan CRUD produk SawitMart.
+ * Service yang mengelola logika bisnis untuk katalog dan CRUD produk SawitMart,
+ * sekaligus menjaga sinkronisasi data antara database MySQL dan file
+ * {@code products.txt}.
  */
 @Service
 public class ProductService {
 
     private final ProductRepository productRepository;
+    private final ProductFileSyncService productFileSyncService;
 
     /**
-     * Konstruktor dengan dependency injection untuk {@link ProductRepository}.
+     * Konstruktor dengan dependency injection untuk {@link ProductRepository}
+     * dan {@link ProductFileSyncService}.
      *
-     * @param productRepository repository produk
+     * @param productRepository      repository produk
+     * @param productFileSyncService service sinkronisasi file {@code products.txt}
      */
-    public ProductService(ProductRepository productRepository) {
+    public ProductService(ProductRepository productRepository, ProductFileSyncService productFileSyncService) {
         this.productRepository = productRepository;
+        this.productFileSyncService = productFileSyncService;
     }
 
     /**
@@ -77,7 +83,8 @@ public class ProductService {
     }
 
     /**
-     * Menambahkan produk baru ke database setelah melakukan validasi data.
+     * Menambahkan produk baru ke database lalu menyinkronkan ke file
+     * {@code products.txt}.
      *
      * @param product objek produk yang akan disimpan
      * @return produk yang berhasil disimpan
@@ -85,11 +92,14 @@ public class ProductService {
     @Transactional
     public Product createProduct(Product product) {
         validateProduct(product);
-        return productRepository.save(product);
+        Product saved = productRepository.save(product);
+        syncProductsToFile();
+        return saved;
     }
 
     /**
-     * Memperbarui data produk yang sudah ada berdasarkan ID.
+     * Memperbarui data produk berdasarkan ID lalu menyinkronkan ke file
+     * {@code products.txt}.
      *
      * @param id             ID produk yang ingin diperbarui
      * @param updatedProduct data produk terbaru
@@ -107,11 +117,14 @@ public class ProductService {
         existing.setStock(updatedProduct.getStock());
         existing.setImage(updatedProduct.getImage());
 
-        return productRepository.save(existing);
+        Product saved = productRepository.save(existing);
+        syncProductsToFile();
+        return saved;
     }
 
     /**
-     * Menghapus produk dari database berdasarkan ID.
+     * Menghapus produk dari database berdasarkan ID lalu menyinkronkan ke file
+     * {@code products.txt}.
      *
      * @param id ID produk yang akan dihapus
      */
@@ -119,10 +132,12 @@ public class ProductService {
     public void deleteProduct(Long id) {
         Product existing = getProductById(id);
         productRepository.delete(existing);
+        syncProductsToFile();
     }
 
     /**
-     * Mengurangi stok produk ketika transaksi dikonfirmasi oleh admin.
+     * Mengurangi stok produk ketika transaksi dikonfirmasi oleh admin,
+     * kemudian menyinkronkan stok terbaru ke file {@code products.txt}.
      *
      * @param productId ID produk
      * @param quantity  jumlah barang yang dibeli (harus lebih dari 0)
@@ -137,7 +152,16 @@ public class ProductService {
         }
         Product product = getProductById(productId);
         product.updateStock(-quantity);
-        return productRepository.save(product);
+        Product saved = productRepository.save(product);
+        syncProductsToFile();
+        return saved;
+    }
+
+    /**
+     * Menyinkronkan seluruh produk dari database ke file {@code products.txt}.
+     */
+    private void syncProductsToFile() {
+        productFileSyncService.exportProductsToFile(productRepository.findAll());
     }
 
     /**

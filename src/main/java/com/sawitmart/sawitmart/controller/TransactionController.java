@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import com.sawitmart.sawitmart.controller.AuthController;
 import com.sawitmart.sawitmart.entity.Product;
 import com.sawitmart.sawitmart.entity.Transaction;
 import com.sawitmart.sawitmart.entity.User;
@@ -38,8 +37,7 @@ public class TransactionController {
 
     @SuppressWarnings("unchecked")
     private Map<Long, Integer> getCart(HttpSession session) {
-        Map<Long, Integer> cart =
-                (Map<Long, Integer>) session.getAttribute(SESSION_CART);
+        Map<Long, Integer> cart = (Map<Long, Integer>) session.getAttribute(SESSION_CART);
 
         if (cart == null) {
             cart = new LinkedHashMap<>();
@@ -212,8 +210,7 @@ public class TransactionController {
         Map<Long, Integer> cart = getCart(session);
 
         try {
-            Transaction transaction =
-                    transactionService.checkout(user, cart, paymentMethod);
+            Transaction transaction = transactionService.checkout(user, cart, paymentMethod);
 
             cart.clear();
             session.setAttribute(SESSION_CART, cart);
@@ -241,8 +238,7 @@ public class TransactionController {
             return "redirect:/login";
         }
 
-        List<Transaction> transactions =
-                transactionService.getTransactionHistory(user);
+        List<Transaction> transactions = transactionService.getTransactionHistory(user);
 
         model.addAttribute("transactions", transactions);
         return "customer/transactions";
@@ -262,8 +258,7 @@ public class TransactionController {
         }
 
         try {
-            Transaction transaction =
-                    transactionService.getTransactionById(id);
+            Transaction transaction = transactionService.getTransactionById(id);
 
             if (!transaction.getUser().getId().equals(user.getId())) {
                 redirectAttributes.addFlashAttribute(
