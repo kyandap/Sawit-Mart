@@ -20,7 +20,7 @@ import jakarta.servlet.http.HttpSession;
 
 /**
  * Controller yang menangani pengelolaan produk oleh Admin (CRUD)
- * serta penyajian data katalog dan detail produk bagi Pelanggan.
+ * serta penyajian katalog dan detail produk bagi Pelanggan yang sudah login.
  */
 @Controller
 public class ProductController {
@@ -29,11 +29,11 @@ public class ProductController {
     private final AuthService authService;
 
     /**
-     * Konstruktor dengan dependency injection untuk {@link ProductService} dan
-     * {@link AuthService}.
+     * Konstruktor dengan dependency injection untuk {@link ProductService}
+     * dan {@link AuthService}.
      *
-     * @param productService service pengelolaan produk
-     * @param authService    service validasi autentikasi dan role
+     * @param productService service pengelolaan data produk
+     * @param authService    service validasi autentikasi dan hak akses role
      */
     public ProductController(ProductService productService, AuthService authService) {
         this.productService = productService;
@@ -43,13 +43,15 @@ public class ProductController {
     // ==================== BAGIAN ADMIN (CRUD PRODUK) ====================
 
     /**
-     * Menampilkan halaman kelola produk admin beserta daftar produk dan form tambah
-     * produk.
+     * Menampilkan halaman kelola produk admin beserta daftar produk dan
+     * form penambahan produk baru.
      *
-     * @param keyword kata kunci pencarian opsional
+     * @param keyword kata kunci pencarian produk (opsional)
      * @param session session HTTP untuk validasi hak akses admin
-     * @param model   model untuk mengirim data ke template {@code admin/products}
-     * @return nama template {@code admin/products} atau redirect jika bukan admin
+     * @param model   model untuk mengirim data produk ke template
+     *                {@code admin/products}
+     * @return nama template {@code admin/products} atau redirect ke halaman login
+     *         jika bukan admin
      */
     @GetMapping("/admin/products")
     public String listAdminProducts(
@@ -72,14 +74,16 @@ public class ProductController {
     }
 
     /**
-     * Menampilkan form edit produk untuk produk tertentu berdasarkan ID pada
-     * halaman kelola produk admin.
+     * Menampilkan form edit untuk satu produk tertentu berdasarkan ID
+     * pada halaman kelola produk admin.
      *
-     * @param id                 ID produk yang akan diedit
+     * @param id                 ID produk yang akan diubah
      * @param session            session HTTP untuk validasi hak akses admin
      * @param model              model untuk mengirim data produk ke template
+     *                           {@code admin/products}
      * @param redirectAttributes atribut flash jika produk tidak ditemukan
-     * @return nama template {@code admin/products} atau redirect
+     * @return nama template {@code admin/products} atau redirect jika bukan admin /
+     *         produk tidak ditemukan
      */
     @GetMapping("/admin/products/edit/{id}")
     public String showEditProductForm(
@@ -104,9 +108,10 @@ public class ProductController {
     }
 
     /**
-     * Menyimpan produk baru atau memperbarui data produk yang sudah ada.
+     * Menyimpan produk baru atau memperbarui data produk yang sudah ada,
+     * sekaligus menyinkronkan perubahan ke database dan file {@code products.txt}.
      *
-     * @param productForm        objek produk dari form HTML
+     * @param productForm        objek produk yang dikirim dari form HTML
      * @param session            session HTTP untuk validasi hak akses admin
      * @param redirectAttributes atribut flash untuk notifikasi berhasil atau gagal
      * @return redirect ke halaman kelola produk admin
@@ -136,7 +141,7 @@ public class ProductController {
     }
 
     /**
-     * Menghapus produk berdasarkan ID.
+     * Menghapus produk dari sistem berdasarkan ID yang diberikan.
      *
      * @param id                 ID produk yang akan dihapus
      * @param session            session HTTP untuk validasi hak akses admin
@@ -166,13 +171,15 @@ public class ProductController {
 
     /**
      * Menampilkan katalog produk pada halaman beranda pelanggan.
+     * Pengguna wajib login terlebih dahulu sebelum dapat mengakses halaman ini.
      *
-     * @param keyword  kata kunci pencarian opsional
-     * @param category filter kategori opsional
-     * @param session  session HTTP pengguna
+     * @param keyword  kata kunci pencarian produk (opsional)
+     * @param category filter kategori produk (opsional)
+     * @param session  session HTTP untuk validasi status login pengguna
      * @param model    model untuk mengirim daftar produk ke template
      *                 {@code customer/home}
-     * @return nama template {@code customer/home} atau redirect ke login
+     * @return nama template {@code customer/home} atau redirect ke halaman login
+     *         jika belum login
      */
     @GetMapping("/customer/home")
     public String showCustomerCatalog(
@@ -200,14 +207,45 @@ public class ProductController {
     }
 
     /**
-     * Menampilkan halaman detail untuk satu produk tertentu.
+     * Menampilkan halaman detail untuk satu produk tertentu menggunakan
+     * query parameter {@code id} (contoh: {@code /customer/product-detail?id=1}).
+     * Pengguna wajib login terlebih dahulu sebelum dapat melihat detail produk.
      *
-     * @param id                 ID produk yang ingin dilihat
-     * @param session            session HTTP pengguna
+     * @param id                 ID produk yang ingin ditampilkan detailnya
+     * @param session            session HTTP untuk validasi status login pengguna
      * @param model              model untuk mengirim data produk ke template
      *                           {@code customer/product-detail}
      * @param redirectAttributes atribut flash jika produk tidak ditemukan
-     * @return nama template {@code customer/product-detail} atau redirect
+     * @return nama template {@code customer/product-detail} atau redirect jika
+     *         belum login / ID tidak valid
+     */
+    @GetMapping("/customer/product-detail")
+    public String showCustomerProductDetail(
+            @RequestParam(value = "id", required = false) Long id,
+            HttpSession session,
+            Model model,
+            RedirectAttributes redirectAttributes) {
+        if (!isLoggedIn(session)) {
+            return "redirect:/login";
+        }
+        if (id == null) {
+            return "redirect:/customer/home";
+        }
+        return renderProductDetail(id, model, redirectAttributes);
+    }
+
+    /**
+     * Menampilkan halaman detail untuk satu produk tertentu menggunakan
+     * path variable {@code id} (contoh: {@code /products/1}).
+     * Pengguna wajib login terlebih dahulu sebelum dapat melihat detail produk.
+     *
+     * @param id                 ID produk yang ingin ditampilkan detailnya
+     * @param session            session HTTP untuk validasi status login pengguna
+     * @param model              model untuk mengirim data produk ke template
+     *                           {@code customer/product-detail}
+     * @param redirectAttributes atribut flash jika produk tidak ditemukan
+     * @return nama template {@code customer/product-detail} atau redirect jika
+     *         belum login / produk tidak ditemukan
      */
     @GetMapping("/products/{id}")
     public String showProductDetail(
@@ -218,7 +256,23 @@ public class ProductController {
         if (!isLoggedIn(session)) {
             return "redirect:/login";
         }
+        return renderProductDetail(id, model, redirectAttributes);
+    }
 
+    /**
+     * Mengambil data produk berdasarkan ID dan menyiapkannya untuk halaman
+     * detail produk agar tidak terjadi duplikasi logika antar-endpoint.
+     *
+     * @param id                 ID produk yang dicari
+     * @param model              model untuk mengirim objek produk ke view
+     * @param redirectAttributes atribut flash jika produk tidak ditemukan
+     * @return nama template {@code customer/product-detail} atau redirect ke
+     *         {@code /customer/home}
+     */
+    private String renderProductDetail(
+            Long id,
+            Model model,
+            RedirectAttributes redirectAttributes) {
         try {
             Product product = productService.getProductById(id);
             model.addAttribute("product", product);
@@ -230,20 +284,20 @@ public class ProductController {
     }
 
     /**
-     * Memeriksa apakah pengguna pada session saat ini sudah login.
+     * Memeriksa apakah pengguna pada session saat ini sudah terautentikasi.
      *
-     * @param session session HTTP
-     * @return {@code true} jika sudah login
+     * @param session session HTTP aktif
+     * @return {@code true} jika terdapat objek pengguna di dalam session
      */
     private boolean isLoggedIn(HttpSession session) {
         return session.getAttribute(AuthController.SESSION_USER) != null;
     }
 
     /**
-     * Memeriksa apakah pengguna pada session saat ini adalah Admin.
+     * Memeriksa apakah pengguna yang sedang login memiliki hak akses Admin.
      *
-     * @param session session HTTP
-     * @return {@code true} jika pengguna memiliki role ADMIN
+     * @param session session HTTP aktif
+     * @return {@code true} jika pengguna sudah login dan memiliki role ADMIN
      */
     private boolean isAuthorizedAdmin(HttpSession session) {
         User loggedInUser = (User) session.getAttribute(AuthController.SESSION_USER);
