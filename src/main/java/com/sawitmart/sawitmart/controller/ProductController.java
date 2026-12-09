@@ -1,6 +1,9 @@
 package com.sawitmart.sawitmart.controller;
 
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -108,8 +111,7 @@ public class ProductController {
     }
 
     /**
-     * Menyimpan produk baru atau memperbarui data produk yang sudah ada,
-     * sekaligus menyinkronkan perubahan ke database dan file {@code products.txt}.
+     * Menyimpan produk baru atau memperbarui data produk yang sudah ada.
      *
      * @param productForm        objek produk yang dikirim dari form HTML
      * @param session            session HTTP untuk validasi hak akses admin
@@ -170,12 +172,13 @@ public class ProductController {
     // ==================== BAGIAN PELANGGAN (KATALOG & DETAIL) ====================
 
     /**
-     * Menampilkan katalog produk pada halaman beranda pelanggan.
+     * Menampilkan katalog produk terbaru dari database pada halaman beranda
+     * pelanggan.
      * Pengguna wajib login terlebih dahulu sebelum dapat mengakses halaman ini.
      *
      * @param keyword  kata kunci pencarian produk (opsional)
      * @param category filter kategori produk (opsional)
-     * @param session  session HTTP untuk validasi status login pengguna
+     * @param session  session HTTP untuk validasi status login dan jumlah keranjang
      * @param model    model untuk mengirim daftar produk ke template
      *                 {@code customer/home}
      * @return nama template {@code customer/home} atau redirect ke halaman login
@@ -187,8 +190,17 @@ public class ProductController {
             @RequestParam(value = "category", required = false) String category,
             HttpSession session,
             Model model) {
-        if (!isLoggedIn(session)) {
+        User currentUser = getLoggedInUser(session);
+        if (currentUser == null) {
             return "redirect:/login";
+        }
+
+        List<Product> allProducts = productService.getAllProducts();
+        Set<String> categories = new LinkedHashSet<>();
+        for (Product p : allProducts) {
+            if (p.getCategory() != null && !p.getCategory().isBlank()) {
+                categories.add(p.getCategory());
+            }
         }
 
         List<Product> products;
@@ -197,19 +209,21 @@ public class ProductController {
         } else if (category != null && !category.isBlank()) {
             products = productService.getProductsByCategory(category);
         } else {
-            products = productService.getAllProducts();
+            products = allProducts;
         }
 
         model.addAttribute("products", products);
+        model.addAttribute("categories", categories);
         model.addAttribute("keyword", keyword);
         model.addAttribute("selectedCategory", category);
+        model.addAttribute("currentUser", currentUser);
+        model.addAttribute("cartCount", getCartCount(session));
         return "customer/home";
     }
 
     /**
      * Menampilkan halaman detail untuk satu produk tertentu menggunakan
      * query parameter {@code id} (contoh: {@code /customer/product-detail?id=1}).
-     * Pengguna wajib login terlebih dahulu sebelum dapat melihat detail produk.
      *
      * @param id                 ID produk yang ingin ditampilkan detailnya
      * @param session            session HTTP untuk validasi status login pengguna
@@ -225,19 +239,19 @@ public class ProductController {
             HttpSession session,
             Model model,
             RedirectAttributes redirectAttributes) {
-        if (!isLoggedIn(session)) {
+        User currentUser = getLoggedInUser(session);
+        if (currentUser == null) {
             return "redirect:/login";
         }
         if (id == null) {
             return "redirect:/customer/home";
         }
-        return renderProductDetail(id, model, redirectAttributes);
+        return renderProductDetail(id, currentUser, session, model, redirectAttributes);
     }
 
     /**
      * Menampilkan halaman detail untuk satu produk tertentu menggunakan
      * path variable {@code id} (contoh: {@code /products/1}).
-     * Pengguna wajib login terlebih dahulu sebelum dapat melihat detail produk.
      *
      * @param id                 ID produk yang ingin ditampilkan detailnya
      * @param session            session HTTP untuk validasi status login pengguna
@@ -253,17 +267,20 @@ public class ProductController {
             HttpSession session,
             Model model,
             RedirectAttributes redirectAttributes) {
-        if (!isLoggedIn(session)) {
+        User currentUser = getLoggedInUser(session);
+        if (currentUser == null) {
             return "redirect:/login";
         }
-        return renderProductDetail(id, model, redirectAttributes);
+        return renderProductDetail(id, currentUser, session, model, redirectAttributes);
     }
 
     /**
-     * Mengambil data produk berdasarkan ID dan menyiapkannya untuk halaman
+     * Mengambil data produk terbaru berdasarkan ID dan menyiapkannya untuk halaman
      * detail produk agar tidak terjadi duplikasi logika antar-endpoint.
      *
      * @param id                 ID produk yang dicari
+     * @param currentUser        pengguna yang sedang login
+     * @param session            session HTTP aktif
      * @param model              model untuk mengirim objek produk ke view
      * @param redirectAttributes atribut flash jika produk tidak ditemukan
      * @return nama template {@code customer/product-detail} atau redirect ke
@@ -271,11 +288,15 @@ public class ProductController {
      */
     private String renderProductDetail(
             Long id,
+            User currentUser,
+            HttpSession session,
             Model model,
             RedirectAttributes redirectAttributes) {
         try {
             Product product = productService.getProductById(id);
             model.addAttribute("product", product);
+            model.addAttribute("currentUser", currentUser);
+            model.addAttribute("cartCount", getCartCount(session));
             return "customer/product-detail";
         } catch (IllegalArgumentException e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
@@ -284,13 +305,34 @@ public class ProductController {
     }
 
     /**
-     * Memeriksa apakah pengguna pada session saat ini sudah terautentikasi.
+     * Menghitung total kuantitas barang di dalam keranjang belanja session.
      *
      * @param session session HTTP aktif
-     * @return {@code true} jika terdapat objek pengguna di dalam session
+     * @return jumlah total item di keranjang
      */
-    private boolean isLoggedIn(HttpSession session) {
-        return session.getAttribute(AuthController.SESSION_USER) != null;
+    @SuppressWarnings("unchecked")
+    private int getCartCount(HttpSession session) {
+        Map<Long, Integer> cart = (Map<Long, Integer>) session.getAttribute(TransactionController.SESSION_CART);
+        if (cart == null) {
+            return 0;
+        }
+        int totalItems = 0;
+        for (Integer qty : cart.values()) {
+            if (qty != null) {
+                totalItems += qty;
+            }
+        }
+        return totalItems;
+    }
+
+    /**
+     * Mengambil objek pengguna yang sedang login dari session HTTP.
+     *
+     * @param session session HTTP aktif
+     * @return objek {@link User} jika sudah login, atau {@code null} jika belum
+     */
+    private User getLoggedInUser(HttpSession session) {
+        return (User) session.getAttribute(AuthController.SESSION_USER);
     }
 
     /**
@@ -300,7 +342,6 @@ public class ProductController {
      * @return {@code true} jika pengguna sudah login dan memiliki role ADMIN
      */
     private boolean isAuthorizedAdmin(HttpSession session) {
-        User loggedInUser = (User) session.getAttribute(AuthController.SESSION_USER);
-        return authService.isAdmin(loggedInUser);
+        return authService.isAdmin(getLoggedInUser(session));
     }
 }
