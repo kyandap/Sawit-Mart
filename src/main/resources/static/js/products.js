@@ -1,0 +1,127 @@
+/* SawitMart — katalog 10 produk, revisi 6 foto lokal. */
+window.SAWIT_PRODUCTS = [
+  {
+    "id": 1,
+    "name": "Bimoli Minyak Goreng Sawit 2 L",
+    "category": "Dapur",
+    "unit": "2 L",
+    "price": 39000,
+    "stock": 14,
+    "desc": "Minyak goreng sawit Bimoli kemasan pouch 2 liter untuk kebutuhan memasak sehari-hari. Harga dan stok di SawitMart merupakan data simulasi.",
+    "image": "/images/Bimoli.jpg",
+    "fallback": "/images/Bimoli.jpg",
+    "photoNote": "Foto yang diberikan untuk proyek SawitMart. Hak penggunaan dan komposisi produk perlu dikonfirmasi sebelum dipublikasikan."
+  },
+  {
+    "id": 2,
+    "name": "Sabun Batang Natural",
+    "category": "Perawatan",
+    "unit": "100 g",
+    "price": 18000,
+    "stock": 22,
+    "desc": "Sabun batang bernuansa natural untuk membersihkan kulit. Foto tidak memastikan kandungan minyak sawit; komposisi produk perlu diverifikasi jika dijual sungguhan.",
+    "image": "/images/Sabun.jpg",
+    "fallback": "/images/Sabun.jpg",
+    "photoNote": "Foto yang diberikan untuk proyek SawitMart. Hak penggunaan dan komposisi produk perlu dikonfirmasi sebelum dipublikasikan."
+  },
+  {
+    "id": 3,
+    "name": "Palmia Margarin Serbaguna 200 g",
+    "category": "Dapur",
+    "unit": "200 g",
+    "price": 18000,
+    "stock": 25,
+    "desc": "Margarin Palmia Serbaguna kemasan 200 gram, cocok untuk memasak dan membuat aneka hidangan. Foto menampilkan beberapa varian; produk katalog merujuk varian serbaguna.",
+    "image": "/images/Palmia.jpg",
+    "fallback": "/images/Palmia.jpg",
+    "photoNote": "Foto yang diberikan untuk proyek SawitMart. Hak penggunaan dan komposisi produk perlu dikonfirmasi sebelum dipublikasikan."
+  },
+  {
+    "id": 4,
+    "name": "Lilin Aromaterapi",
+    "category": "Rumah",
+    "unit": "180 g",
+    "price": 49000,
+    "stock": 15,
+    "desc": "Lilin dekoratif aroma lembut. Produk palm wax merupakan pilihan bahan pada kategori lilin.",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Aromatic_candles.jpg?width=760",
+    "fallback": "/images/photo-candle.jpg",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Aromatic_candles.jpg",
+    "photoNote": "Foto referensi Wikimedia Commons; bukan foto produk yang dijual SawitMart."
+  },
+  {
+    "id": 5,
+    "name": "Woshday Scalp Purifying Shampoo",
+    "category": "Perawatan",
+    "unit": "1 botol",
+    "price": 48000,
+    "stock": 19,
+    "desc": "Sampo Woshday Scalp Purifying untuk membersihkan rambut dan kulit kepala. Bahan turunan sawit belum diverifikasi dari daftar komposisi.",
+    "image": "/images/Sampo.jpg",
+    "fallback": "/images/Sampo.jpg",
+    "photoNote": "Foto yang diberikan untuk proyek SawitMart. Hak penggunaan dan komposisi produk perlu dikonfirmasi sebelum dipublikasikan."
+  },
+  {
+    "id": 6,
+    "name": "Deterjen Pakaian",
+    "category": "Rumah",
+    "unit": "500 mL",
+    "price": 28000,
+    "stock": 32,
+    "desc": "Produk pembersih pakaian. Bahan surfaktan dapat berasal dari beragam sumber.",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Waschmittel.jpg?width=760",
+    "fallback": "/images/product-6.svg",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Waschmittel.jpg",
+    "photoNote": "Foto referensi Wikimedia Commons; bukan foto produk yang dijual SawitMart."
+  },
+  {
+    "id": 7,
+    "name": "Sabun Cuci Tangan",
+    "category": "Perawatan",
+    "unit": "300 mL",
+    "price": 34000,
+    "stock": 27,
+    "desc": "Sabun cuci tangan untuk kebutuhan harian. Ini adalah contoh kategori olahan berbasis surfaktan.",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Palmolive_soap.jpg?width=760",
+    "fallback": "/images/product-7.svg",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Palmolive_soap.jpg",
+    "photoNote": "Foto referensi Wikimedia Commons; bukan foto produk yang dijual SawitMart."
+  },
+  {
+    "id": 8,
+    "name": "Essenli Palm Sugar (Gula Aren) 350 g",
+    "category": "Makanan",
+    "unit": "350 g",
+    "price": 28000,
+    "stock": 30,
+    "desc": "Gula aren Essenli kemasan 350 gram untuk minuman dan makanan. Catatan: gula aren berasal dari palma aren, bukan kelapa sawit; dipakai sebagai contoh produk kategori Makanan.",
+    "image": "/images/GulaAren.jpg",
+    "fallback": "/images/GulaAren.jpg",
+    "photoNote": "Foto yang diberikan untuk proyek SawitMart. Hak penggunaan dan komposisi produk perlu dikonfirmasi sebelum dipublikasikan."
+  },
+  {
+    "id": 9,
+    "name": "SunCo Minyak Goreng Pouch",
+    "category": "Dapur",
+    "unit": "1 pouch",
+    "price": 25000,
+    "stock": 18,
+    "desc": "Minyak goreng SunCo kemasan pouch untuk memasak harian. Ukuran isi pada foto belum terbaca dengan pasti; ukuran tidak diklaim. Harga dan stok adalah data demo.",
+    "image": "/images/Sunco.jpg",
+    "fallback": "/images/Sunco.jpg",
+    "photoNote": "Foto yang diberikan untuk proyek SawitMart. Hak penggunaan dan komposisi produk perlu dikonfirmasi sebelum dipublikasikan."
+  },
+  {
+    "id": 10,
+    "name": "Losion Perawatan Kulit",
+    "category": "Perawatan",
+    "unit": "200 mL",
+    "price": 42000,
+    "stock": 24,
+    "desc": "Losion tubuh. Kandungan turunan sawit perlu diperiksa berdasarkan daftar bahan produk nyata.",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Lotion_02.jpg?width=760",
+    "fallback": "/images/product-10.svg",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Lotion_02.jpg",
+    "photoNote": "Foto referensi Wikimedia Commons; bukan foto produk yang dijual SawitMart."
+  }
+];

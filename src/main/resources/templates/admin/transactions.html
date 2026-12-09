@@ -3,104 +3,112 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Daftar Transaksi | SawitMart</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>Transaksi - SawitMart</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .admin-page { max-width:1200px; margin:35px auto; padding:0 24px; }
+        .top-nav { display:flex; justify-content:space-between; align-items:center; gap:15px; padding:18px 5%; background:white; border-bottom:1px solid #eee; }
+        .top-nav a { color:#262363; text-decoration:none; font-weight:600; }
+        .nav-links { display:flex; gap:22px; align-items:center; flex-wrap:wrap; }
+        .heading { margin-bottom:25px; }
+        .panel { background:white; border:1px solid #e8e8ed; border-radius:14px; padding:22px; }
+        .table-wrap { overflow-x:auto; }
+        table { width:100%; border-collapse:collapse; min-width:850px; }
+        th,td { padding:14px 12px; border-bottom:1px solid #ededf1; text-align:left; font-size:14px; }
+        th { background:#f7f7fa; }
+        .btn { display:inline-block; padding:9px 13px; border:0; border-radius:8px; text-decoration:none; cursor:pointer; font-weight:600; font-size:13px; }
+        .btn-primary { background:#262363; color:white; }
+        .btn-secondary { background:#eeeef3; color:#262363; }
+        .btn-confirm { background:#e8f7ed; color:#216b3a; }
+        .status { display:inline-block; padding:5px 9px; border-radius:20px; font-size:12px; font-weight:600; }
+        .pending { background:#fff3d9; color:#946200; }
+        .completed { background:#e8f7ed; color:#216b3a; }
+        .notice { padding:12px 15px; border-radius:8px; margin-bottom:15px; }
+        .success { background:#eaf8ef; color:#216b3a; }
+        .error { background:#fff0f0; color:#a52a2a; }
+        .actions { display:flex; gap:7px; align-items:center; flex-wrap:wrap; }
+        .actions form { margin:0; }
+        @media(max-width:650px) {
+            .top-nav { align-items:flex-start; flex-direction:column; }
+        }
+    </style>
 </head>
-<body class="bg-light">
-
-<nav class="navbar navbar-dark bg-success px-4">
-    <a href="/admin/dashboard" class="navbar-brand fw-bold">
-        SawitMart Admin
-    </a>
-    <span class="text-white">Administrator</span>
+<body>
+<nav class="top-nav">
+    <a th:href="@{/admin/dashboard}">SawitMart Admin</a>
+    <div class="nav-links">
+        <a th:href="@{/admin/dashboard}">Dashboard</a>
+        <a th:href="@{/admin/products}">Kelola Produk</a>
+        <a th:href="@{/admin/transactions}">Transaksi</a>
+        <a th:href="@{/logout}">Keluar</a>
+    </div>
 </nav>
 
-<div class="container py-4">
-
-    <h3 class="fw-bold">Daftar Transaksi</h3>
-    <p class="text-muted">Kelola pesanan pelanggan SawitMart.</p>
-
-    <div th:if="${successMessage}"
-        class="alert alert-success"
-        th:text="${successMessage}">
+<main class="admin-page">
+    <div class="heading">
+        <h1>Pesanan Masuk</h1>
+        <p>Kelola dan konfirmasi pesanan pelanggan SawitMart.</p>
     </div>
 
-    <div th:if="${errorMessage}"
-        class="alert alert-danger"
-        th:text="${errorMessage}">
-    </div>
+    <div th:if="${successMessage}" class="notice success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="notice error" th:text="${errorMessage}"></div>
 
-    <div class="card border-0 shadow-sm mt-4">
-        <div class="card-body">
-
-            <div class="table-responsive">
-                <table class="table table-hover align-middle">
-
-                    <thead class="table-success">
-                        <tr>
-                            <th>No.</th>
-                            <th>Invoice</th>
-                            <th>Pelanggan</th>
-                            <th>Tanggal</th>
-                            <th>Total</th>
-                            <th>Pembayaran</th>
-                            <th>Status</th>
-                            <th>Aksi</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        <tr th:each="trx, iter : ${transactions}">
-                            <td th:text="${iter.count}"></td>
-                            <td th:text="${trx.invoice_number}"></td>
-                            <td th:text="${trx.customer_name}"></td>
-                            <td th:text="${trx.transaction_date}"></td>
-                            <td th:text="${trx.total}"></td>
-                            <td th:text="${trx.payment_method}"></td>  
-                            <td>
-                                <a th:href="@{/admin/transactions/{id}(id=${trx.id})}"
-                                class="btn btn-sm btn-outline-success mb-1">
-                                    Detail
-                                </a>
-
+    <section class="panel">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>Invoice</th>
+                        <th>Pelanggan</th>
+                        <th>Tanggal</th>
+                        <th>Total</th>
+                        <th>Pembayaran</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="trx, iter : ${transactions}">
+                        <td th:text="${iter.count}">1</td>
+                        <td th:text="${trx.invoice_number}">INV-001</td>
+                        <td th:text="${trx.customer_name}">Pelanggan</td>
+                        <td th:text="${trx.transaction_date}">Tanggal</td>
+                        <td th:text="${'Rp ' + #numbers.formatDecimal(trx.total, 0, 'POINT', 0, 'COMMA')}">Rp 20.000</td>
+                        <td th:text="${trx.payment_method}">COD</td>
+                        <td>
+                            <span class="status"
+                                  th:classappend="${trx.status == 'PENDING'} ? ' pending' : ' completed'"
+                                  th:text="${trx.status == 'PENDING'} ? 'Menunggu Konfirmasi' : 'Selesai'">
+                                Status
+                            </span>
+                        </td>
+                        <td>
+                            <div class="actions">
+                                <a class="btn btn-secondary"
+                                   th:href="@{/admin/transactions/{id}(id=${trx.id})}">Detail</a>
                                 <form th:if="${trx.status == 'PENDING'}"
-                                    th:action="@{/admin/transactions/{id}/confirm(id=${trx.id})}"
-                                    method="post"
-                                    class="d-inline">
-
-                                    <button type="submit"
-                                            class="btn btn-sm btn-success mb-1"
-                                            onclick="return confirm('Yakin ingin mengonfirmasi pesanan ini?')">
-                                        Konfirmasi
-                                    </button>
+                                      th:action="@{/admin/transactions/{id}/confirm(id=${trx.id})}"
+                                      method="post"
+                                      onsubmit="return confirm('Yakin ingin mengonfirmasi pesanan ini?')">
+                                    <button class="btn btn-confirm" type="submit">Konfirmasi</button>
                                 </form>
-                            </td>
-                            <td>
-                                <a th:href="@{/admin/transactions/{id}(id=${trx.id})}"
-                                   class="btn btn-sm btn-outline-success">
-                                    Detail
-                                </a>
-                            </td>
-                        </tr>
-
-                        <tr th:if="${#lists.isEmpty(transactions)}">
-                            <td colspan="8" class="text-center text-muted py-4">
-                                Belum ada transaksi.
-                            </td>
-                        </tr>
-                    </tbody>
-
-                </table>
-            </div>
-
-            <a href="/admin/dashboard" class="btn btn-secondary">
-                Kembali
-            </a>
-
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(transactions)}">
+                        <td colspan="8" style="text-align:center;padding:25px;">
+                            Belum ada transaksi.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
         </div>
-    </div>
 
-</div>
-
+        <div style="margin-top:20px;">
+            <a class="btn btn-secondary" th:href="@{/admin/dashboard}">Kembali ke Dashboard</a>
+        </div>
+    </section>
+</main>
 </body>
 </html>

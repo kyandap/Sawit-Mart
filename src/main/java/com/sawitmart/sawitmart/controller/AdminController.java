@@ -35,6 +35,10 @@ public class AdminController {
             adminService.getPendingTransactions()
         );
 
+        model.addAttribute(
+            "completedTransactions",
+            adminService.getCompletedTransactions()
+        );
         return "admin/dashboard";
     }
 

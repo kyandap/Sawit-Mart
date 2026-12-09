@@ -1,174 +1,58 @@
-
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Keranjang Belanja - SawitMart</title>
-
+    <title>Keranjang | SawitMart</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
     <style>
-        * {
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
-        }
-
-        body {
-            margin: 0;
-            background: #f5f7f5;
-            color: #26352b;
-        }
-
-        header {
-            background: #246b45;
-            color: white;
-            padding: 20px 7%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        header a {
-            color: white;
-            text-decoration: none;
-        }
-
-        main {
-            max-width: 1000px;
-            margin: 35px auto;
-            padding: 0 20px;
-        }
-
-        .card {
-            background: white;
-            padding: 25px;
-            border-radius: 12px;
-            box-shadow: 0 2px 10px rgba(0,0,0,.06);
-            margin-bottom: 20px;
-        }
-
-        h1 {
-            margin-top: 0;
-        }
-
-        .message {
-            padding: 12px;
-            border-radius: 7px;
-            margin-bottom: 15px;
-        }
-
-        .success {
-            background: #e2f5e8;
-            color: #21663b;
-        }
-
-        .error {
-            background: #fde8e7;
-            color: #a32d27;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        th, td {
-            padding: 15px 10px;
-            border-bottom: 1px solid #e8ece8;
-            text-align: left;
-        }
-
-        th {
-            color: #52705c;
-        }
-
-        input[type="number"] {
-            width: 75px;
-            padding: 8px;
-            border: 1px solid #ccd8ce;
-            border-radius: 6px;
-        }
-
-        button, .button {
-            border: none;
-            border-radius: 7px;
-            padding: 9px 14px;
-            cursor: pointer;
-            text-decoration: none;
-            display: inline-block;
-            font-size: 14px;
-        }
-
-        .update {
-            background: #e5f0e8;
-            color: #246b45;
-        }
-
-        .remove {
-            background: #fde8e7;
-            color: #a32d27;
-        }
-
-        .checkout {
-            background: #246b45;
-            color: white;
-            padding: 12px 20px;
-        }
-
-        .continue {
-            color: #246b45;
-            text-decoration: none;
-        }
-
-        .summary {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 15px;
-            flex-wrap: wrap;
-        }
-
-        .empty {
-            text-align: center;
-            padding: 35px 10px;
-        }
-
-        @media (max-width: 650px) {
-            .table-wrapper {
-                overflow-x: auto;
-            }
-
-            table {
-                min-width: 650px;
-            }
+        .page { max-width:1100px; margin:35px auto; padding:0 24px; }
+        .top-nav { display:flex; justify-content:space-between; align-items:center; gap:15px; padding:18px 5%; background:white; border-bottom:1px solid #eee; }
+        .top-nav a { color:#262363; text-decoration:none; font-weight:600; }
+        .nav-links { display:flex; gap:20px; flex-wrap:wrap; }
+        .panel { background:white; border:1px solid #e8e8ed; border-radius:14px; padding:22px; margin:22px 0; }
+        .table-wrap { overflow-x:auto; }
+        table { width:100%; border-collapse:collapse; min-width:650px; }
+        th,td { padding:15px 12px; text-align:left; border-bottom:1px solid #ededf1; }
+        th { background:#f7f7fa; }
+        .btn { display:inline-block; padding:9px 14px; border:0; border-radius:8px; text-decoration:none; cursor:pointer; font-weight:600; font-size:13px; }
+        .btn-primary { background:#262363; color:white; }
+        .btn-secondary { background:#eeeef3; color:#262363; }
+        .btn-danger { background:#fff0f0; color:#bd3030; }
+        input[type=number] { width:75px; padding:8px; border:1px solid #ddd; border-radius:7px; }
+        .summary { display:flex; justify-content:space-between; align-items:center; gap:15px; flex-wrap:wrap; }
+        .notice { padding:12px 15px; border-radius:8px; margin:15px 0; }
+        .success { background:#eaf8ef; color:#216b3a; }
+        .error { background:#fff0f0; color:#a52a2a; }
+        .empty { text-align:center; padding:35px; }
+        .actions { display:flex; gap:7px; align-items:center; }
+        .actions form { margin:0; }
+        @media(max-width:650px) {
+            .top-nav { align-items:flex-start; flex-direction:column; }
         }
     </style>
 </head>
-
 <body>
+<nav class="top-nav">
+    <a th:href="@{/customer/home}">SawitMart.</a>
+    <div class="nav-links">
+        <a th:href="@{/customer/home}">Beranda</a>
+        <a th:href="@{/customer/home}">Produk</a>
+        <a th:href="@{/customer/cart}">Keranjang</a>
+        <a th:href="@{/customer/transactions}">Riwayat</a>
+        <a th:href="@{/logout}">Keluar</a>
+    </div>
+</nav>
 
-<header>
-    <h2>SawitMart</h2>
-    <a th:href="@{/customer/home}">Kembali ke Katalog</a>
-</header>
-
-<main>
+<main class="page">
     <h1>Keranjang Belanja</h1>
-    <p>Periksa produk yang ingin kamu beli sebelum checkout.</p>
+    <p>Periksa produk pilihanmu sebelum melanjutkan checkout.</p>
 
-    <div th:if="${successMessage}"
-         class="message success"
-         th:text="${successMessage}">
-    </div>
+    <div th:if="${successMessage}" class="notice success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="notice error" th:text="${errorMessage}"></div>
 
-    <div th:if="${errorMessage}"
-         class="message error"
-         th:text="${errorMessage}">
-    </div>
-
-    <!-- Daftar produk dalam keranjang -->
-    <section class="card" th:if="${!cartItems.isEmpty()}">
-
-        <div class="table-wrapper">
+    <section class="panel" th:if="${!cartItems.isEmpty()}">
+        <div class="table-wrap">
             <table>
                 <thead>
                     <tr>
@@ -179,87 +63,45 @@
                         <th>Aksi</th>
                     </tr>
                 </thead>
-
                 <tbody>
                     <tr th:each="item : ${cartItems}">
-
-                        <td th:text="${item.key.name}">
-                            Nama Produk
-                        </td>
-
-                        <td th:text="${'Rp ' + #numbers.formatDecimal(item.key.price, 0, 'POINT', 2, 'COMMA')}">
-                            Rp 0
-                        </td>
-
                         <td>
-                            <form th:action="@{/customer/cart/update/{id}(id=${item.key.id})}"
-                                  method="post">
-
-                                <input type="number"
-                                       name="quantity"
-                                       min="0"
-                                       th:max="${item.key.stock}"
-                                       th:value="${item.value}"
-                                       required>
-
-                                <button type="submit" class="update">
-                                    Ubah
-                                </button>
+                            <strong th:text="${item.key.name}">Nama Produk</strong>
+                        </td>
+                        <td th:text="${'Rp ' + #numbers.formatDecimal(item.key.price, 0, 'POINT', 0, 'COMMA')}">Rp 20.000</td>
+                        <td>
+                            <form th:action="@{/customer/cart/update/{id}(id=${item.key.id})}" method="post" class="actions">
+                                <input type="number" name="quantity" min="0"
+                                       th:max="${item.key.stock}" th:value="${item.value}" required>
+                                <button class="btn btn-secondary" type="submit">Ubah</button>
                             </form>
                         </td>
-
-                        <td th:text="${'Rp ' + #numbers.formatDecimal(item.key.price * item.value, 0, 'POINT', 2, 'COMMA')}">
-                            Rp 0
-                        </td>
-
+                        <td th:text="${'Rp ' + #numbers.formatDecimal(item.key.price * item.value, 0, 'POINT', 0, 'COMMA')}">Rp 20.000</td>
                         <td>
-                            <form th:action="@{/customer/cart/remove/{id}(id=${item.key.id})}"
-                                  method="post">
-
-                                <button type="submit" class="remove">
-                                    Hapus
-                                </button>
+                            <form th:action="@{/customer/cart/remove/{id}(id=${item.key.id})}" method="post"
+                                  onsubmit="return confirm('Hapus produk ini dari keranjang?')">
+                                <button class="btn btn-danger" type="submit">Hapus</button>
                             </form>
                         </td>
-
                     </tr>
                 </tbody>
             </table>
         </div>
     </section>
 
-    <!-- Tampilan jika keranjang kosong -->
-    <section class="card empty" th:if="${cartItems.isEmpty()}">
-        <h3>Keranjang masih kosong</h3>
-        <p>Silakan pilih produk terlebih dahulu.</p>
-
-        <a th:href="@{/customer/home}" class="button checkout">
-            Lihat Produk
-        </a>
+    <section class="panel empty" th:if="${cartItems.isEmpty()}">
+        <h2>Keranjang masih kosong</h2>
+        <p>Yuk, temukan produk olahan kelapa sawit pilihanmu.</p>
+        <a class="btn btn-primary" th:href="@{/customer/home}">Lihat Produk</a>
     </section>
 
-    <!-- Ringkasan belanja -->
-    <section class="card summary" th:if="${!cartItems.isEmpty()}">
-
+    <section class="panel summary" th:if="${!cartItems.isEmpty()}">
         <div>
-            <strong>Total Belanja</strong>
-
-            <h2 th:text="${'Rp ' + #numbers.formatDecimal(total, 0, 'POINT', 2, 'COMMA')}">
-                Rp 0
-            </h2>
+            <span>Total Belanja</span>
+            <h2 th:text="${'Rp ' + #numbers.formatDecimal(total, 0, 'POINT', 0, 'COMMA')}">Rp 0</h2>
         </div>
-
-        <a th:href="@{/customer/checkout}" class="button checkout">
-            Lanjut ke Checkout
-        </a>
-
+        <a class="btn btn-primary" th:href="@{/customer/checkout}">Lanjut Checkout →</a>
     </section>
-
-    <a th:href="@{/customer/home}" class="continue">
-        ← Lanjut Belanja
-    </a>
-
 </main>
-
 </body>
 </html>
