@@ -3,105 +3,155 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Keranjang | SawitMart</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <title>Keranjang Belanja | SawitMart</title>
+    <link rel="stylesheet" href="/css/style.css" th:href="@{/css/style.css}">
     <style>
-        .page { max-width:1100px; margin:35px auto; padding:0 24px; }
-        .top-nav { display:flex; justify-content:space-between; align-items:center; gap:15px; padding:18px 5%; background:white; border-bottom:1px solid #eee; }
-        .top-nav a { color:#262363; text-decoration:none; font-weight:600; }
-        .nav-links { display:flex; gap:20px; flex-wrap:wrap; }
-        .panel { background:white; border:1px solid #e8e8ed; border-radius:14px; padding:22px; margin:22px 0; }
-        .table-wrap { overflow-x:auto; }
-        table { width:100%; border-collapse:collapse; min-width:650px; }
-        th,td { padding:15px 12px; text-align:left; border-bottom:1px solid #ededf1; }
-        th { background:#f7f7fa; }
-        .btn { display:inline-block; padding:9px 14px; border:0; border-radius:8px; text-decoration:none; cursor:pointer; font-weight:600; font-size:13px; }
-        .btn-primary { background:#262363; color:white; }
-        .btn-secondary { background:#eeeef3; color:#262363; }
-        .btn-danger { background:#fff0f0; color:#bd3030; }
-        input[type=number] { width:75px; padding:8px; border:1px solid #ddd; border-radius:7px; }
-        .summary { display:flex; justify-content:space-between; align-items:center; gap:15px; flex-wrap:wrap; }
-        .notice { padding:12px 15px; border-radius:8px; margin:15px 0; }
-        .success { background:#eaf8ef; color:#216b3a; }
-        .error { background:#fff0f0; color:#a52a2a; }
-        .empty { text-align:center; padding:35px; }
-        .actions { display:flex; gap:7px; align-items:center; }
-        .actions form { margin:0; }
-        @media(max-width:650px) {
-            .top-nav { align-items:flex-start; flex-direction:column; }
+        /* Penyesuaian tampilan keranjang; fungsi backend tetap menggunakan Thymeleaf. */
+        .cart-heading { margin-bottom: 30px; }
+        .cart-heading .muted { margin: 9px 0 0; }
+        .cart-content { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: start; }
+        .cart-panel { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 24px; box-shadow: 0 8px 25px #244b2c08; }
+        .cart-panel h2 { color: var(--deep); font-size: 27px; margin-bottom: 20px; }
+        .cart-table-wrap { overflow-x: auto; }
+        .cart-table { width: 100%; border-collapse: collapse; min-width: 630px; }
+        .cart-table th { text-align: left; font-size: 12px; color: var(--olive); background: #f5f7ef; padding: 13px 12px; }
+        .cart-table th:first-child { border-radius: 9px 0 0 9px; }
+        .cart-table th:last-child { border-radius: 0 9px 9px 0; }
+        .cart-table td { border-bottom: 1px solid var(--line); padding: 18px 12px; vertical-align: middle; font-size: 13px; }
+        .cart-table tbody tr:last-child td { border-bottom: 0; }
+        .cart-item-name { font-size: 15px; color: var(--deep); line-height: 1.4; }
+        .cart-price { color: var(--green); font-weight: 700; white-space: nowrap; }
+        .cart-action-form { display: flex; align-items: center; gap: 8px; margin: 0; }
+        .cart-action-form input[type="number"] { width: 72px; min-width: 0; padding: 9px; border: 1px solid #dce2d6; border-radius: 9px; }
+        .cart-action-form .btn { min-height: 38px; padding: 8px 13px; white-space: nowrap; }
+        .cart-remove { background: #fff2ef; color: #a44332; border: 1px solid #f0d7d1; }
+        .cart-remove:hover { background: #fae4dd; }
+        .cart-summary { position: sticky; top: 112px; }
+        .cart-summary .eyebrow { display: block; margin-bottom: 10px; }
+        .cart-summary h2 { font-size: 27px; margin-bottom: 18px; }
+        .cart-summary-total { display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--line); padding-top: 19px; }
+        .cart-summary-total span { color: var(--muted); font-size: 13px; }
+        .cart-summary-total strong { color: var(--green); font-size: 29px; font-weight: 800; }
+        .cart-summary .btn { margin-top: 22px; }
+        .cart-empty { text-align: center; background: var(--cream); border: 1px dashed #d7dfd1; border-radius: 19px; padding: 58px 24px; }
+        .cart-empty h2 { font-size: 32px; color: var(--deep); margin: 0 0 10px; }
+        .cart-empty p { color: var(--muted); margin: 0 0 26px; }
+        .cart-alert { padding: 13px 17px; border-radius: 10px; margin-bottom: 18px; font-size: 13px; }
+        .cart-alert.success { background: #e9f7ed; color: #236a38; border: 1px solid #cbead2; }
+        .cart-alert.error { background: #fff0ed; color: #a52a2a; border: 1px solid #f2d2ca; }
+        @media (max-width: 850px) {
+            .cart-content { grid-template-columns: 1fr; }
+            .cart-summary { position: static; }
+        }
+        @media (max-width: 760px) {
+            .cart-panel { padding: 16px; }
+            .cart-empty { padding: 42px 18px; }
+            .cart-empty h2 { font-size: 28px; }
+            .cart-heading { margin-bottom: 22px; }
         }
     </style>
 </head>
 <body>
-<nav class="top-nav">
-    <a th:href="@{/customer/home}">SawitMart.</a>
-    <div class="nav-links">
-        <a th:href="@{/customer/home}">Beranda</a>
-        <a th:href="@{/customer/home}">Produk</a>
-        <a th:href="@{/customer/cart}">Keranjang</a>
-        <a th:href="@{/customer/transactions}">Riwayat</a>
-        <a th:href="@{/logout}">Keluar</a>
-    </div>
-</nav>
-
-<main class="page">
-    <h1>Keranjang Belanja</h1>
-    <p>Periksa produk pilihanmu sebelum melanjutkan checkout.</p>
-
-    <div th:if="${successMessage}" class="notice success" th:text="${successMessage}"></div>
-    <div th:if="${errorMessage}" class="notice error" th:text="${errorMessage}"></div>
-
-    <section class="panel" th:if="${!cartItems.isEmpty()}">
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Produk</th>
-                        <th>Harga</th>
-                        <th>Jumlah</th>
-                        <th>Subtotal</th>
-                        <th>Aksi</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr th:each="item : ${cartItems}">
-                        <td>
-                            <strong th:text="${item.key.name}">Nama Produk</strong>
-                        </td>
-                        <td th:text="${'Rp ' + #numbers.formatDecimal(item.key.price, 0, 'POINT', 0, 'COMMA')}">Rp 20.000</td>
-                        <td>
-                            <form th:action="@{/customer/cart/update/{id}(id=${item.key.id})}" method="post" class="actions">
-                                <input type="number" name="quantity" min="0"
-                                       th:max="${item.key.stock}" th:value="${item.value}" required>
-                                <button class="btn btn-secondary" type="submit">Ubah</button>
-                            </form>
-                        </td>
-                        <td th:text="${'Rp ' + #numbers.formatDecimal(item.key.price * item.value, 0, 'POINT', 0, 'COMMA')}">Rp 20.000</td>
-                        <td>
-                            <form th:action="@{/customer/cart/remove/{id}(id=${item.key.id})}" method="post"
-                                  onsubmit="return confirm('Hapus produk ini dari keranjang?')">
-                                <button class="btn btn-danger" type="submit">Hapus</button>
-                            </form>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+    <header class="site-header">
+        <div class="container nav-inner">
+            <a class="logo" href="/customer/home" th:href="@{/customer/home}">
+                Sawit<span>Mart.</span><small>PALMOS<br>COMMERCE</small>
+            </a>
+            <nav class="desktop-nav" aria-label="Navigasi pelanggan">
+                <a href="/customer/home" th:href="@{/customer/home}">Beranda</a>
+                <a href="/customer/home#catalog" th:href="@{/customer/home#catalog}">Produk</a>
+                <a class="selected" href="/customer/cart" th:href="@{/customer/cart}" aria-current="page">Keranjang</a>
+                <a href="/customer/transactions" th:href="@{/customer/transactions}">Riwayat</a>
+            </nav>
+            <div class="nav-right">
+                <a class="cart-link" href="/customer/cart" th:href="@{/customer/cart}" aria-label="Lihat keranjang">🛒</a>
+                <a class="logout-btn" href="/logout" th:href="@{/logout}">Keluar ↗</a>
+                <button class="menu-btn" id="menuBtn" type="button" aria-label="Buka navigasi" aria-controls="mobileNav" aria-expanded="false">☰</button>
+            </div>
         </div>
-    </section>
+        <nav class="mobile-nav" id="mobileNav" aria-label="Navigasi seluler">
+            <a href="/customer/home" th:href="@{/customer/home}">Beranda</a>
+            <a href="/customer/home#catalog" th:href="@{/customer/home#catalog}">Produk</a>
+            <a class="selected" href="/customer/cart" th:href="@{/customer/cart}" aria-current="page">Keranjang</a>
+            <a href="/customer/transactions" th:href="@{/customer/transactions}">Riwayat</a>
+        </nav>
+    </header>
 
-    <section class="panel empty" th:if="${cartItems.isEmpty()}">
-        <h2>Keranjang masih kosong</h2>
-        <p>Yuk, temukan produk olahan kelapa sawit pilihanmu.</p>
-        <a class="btn btn-primary" th:href="@{/customer/home}">Lihat Produk</a>
-    </section>
-
-    <section class="panel summary" th:if="${!cartItems.isEmpty()}">
-        <div>
-            <span>Total Belanja</span>
-            <h2 th:text="${'Rp ' + #numbers.formatDecimal(total, 0, 'POINT', 0, 'COMMA')}">Rp 0</h2>
+    <main class="container section">
+        <div class="cart-heading">
+            <span class="eyebrow dark">CUSTOMER SPACE</span>
+            <h1 class="page-title">Keranjang Belanja</h1>
+            <p class="muted">Periksa produk pilihanmu sebelum melanjutkan checkout.</p>
         </div>
-        <a class="btn btn-primary" th:href="@{/customer/checkout}">Lanjut Checkout →</a>
-    </section>
-</main>
+
+        <div class="cart-alert success" th:if="${successMessage}" th:text="${successMessage}" role="status"></div>
+        <div class="cart-alert error" th:if="${errorMessage}" th:text="${errorMessage}" role="alert"></div>
+
+        <div class="cart-content" th:if="${cartItems != null and !cartItems.isEmpty()}">
+            <section class="cart-panel">
+                <h2>Produk di Keranjang</h2>
+                <div class="cart-table-wrap">
+                    <table class="cart-table">
+                        <thead>
+                            <tr><th>Produk</th><th>Harga</th><th>Jumlah</th><th>Subtotal</th><th>Aksi</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="item : ${cartItems}">
+                                <td><strong class="cart-item-name" th:text="${item.key.name}">Nama Produk</strong></td>
+                                <td class="cart-price" th:text="${'Rp ' + #numbers.formatDecimal(item.key.price, 0, 'POINT', 0, 'COMMA')}">Rp 20.000</td>
+                                <td>
+                                    <form class="cart-action-form" th:action="@{/customer/cart/update/{id}(id=${item.key.id})}" method="post">
+                                        <input type="number" name="quantity" min="0" th:max="${item.key.stock}" th:value="${item.value}" required aria-label="Jumlah produk">
+                                        <button class="btn btn-quiet" type="submit">Ubah</button>
+                                    </form>
+                                </td>
+                                <td class="cart-price" th:text="${'Rp ' + #numbers.formatDecimal(item.key.price * item.value, 0, 'POINT', 0, 'COMMA')}">Rp 20.000</td>
+                                <td>
+                                    <form th:action="@{/customer/cart/remove/{id}(id=${item.key.id})}" method="post" onsubmit="return confirm('Hapus produk ini dari keranjang?')">
+                                        <button class="btn cart-remove" type="submit">Hapus</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            <aside class="summary-card cart-summary">
+                <span class="eyebrow dark">RINGKASAN PESANAN</span>
+                <h2>Ringkasan Belanja</h2>
+                <div class="cart-summary-total">
+                    <span>Total Belanja</span>
+                    <strong th:text="${'Rp ' + #numbers.formatDecimal(total, 0, 'POINT', 0, 'COMMA')}">Rp 0</strong>
+                </div>
+                <a class="btn btn-primary btn-block" href="/customer/checkout" th:href="@{/customer/checkout}">Lanjut Checkout ↗</a>
+                <p class="fineprint">Periksa jumlah produk sebelum melanjutkan pembayaran.</p>
+            </aside>
+        </div>
+
+        <section class="cart-empty" th:if="${cartItems == null or cartItems.isEmpty()}">
+            <span class="eyebrow dark">KERANJANG SAWITMART</span>
+            <h2>Keranjang masih kosong</h2>
+            <p>Yuk, temukan produk olahan kelapa sawit pilihanmu.</p>
+            <a class="btn btn-primary" href="/customer/home" th:href="@{/customer/home}">Jelajahi Produk ↗</a>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div><strong>SawitMart.</strong><p>Marketplace produk olahan kelapa sawit.</p></div>
+            <small>SawitMart · PalmOS Commerce</small>
+        </div>
+    </footer>
+
+    <script>
+        const menuBtn = document.getElementById('menuBtn');
+        const mobileNav = document.getElementById('mobileNav');
+        if (menuBtn && mobileNav) {
+            menuBtn.addEventListener('click', () => {
+                const isOpen = mobileNav.classList.toggle('open');
+                menuBtn.setAttribute('aria-expanded', String(isOpen));
+            });
+        }
+    </script>
 </body>
 </html>
