@@ -4,108 +4,84 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Riwayat Transaksi - SawitMart</title>
+    <title>Riwayat Belanja | SawitMart</title>
+
+    <link rel="stylesheet"
+          href="/css/style.css"
+          th:href="@{/css/style.css}">
 
     <style>
-        * {
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
-        }
-
-        body {
-            margin: 0;
-            background: #f5f7f5;
-            color: #26352b;
-        }
-
-        header {
-            background: #246b45;
-            color: white;
-            padding: 20px 7%;
+        /* Penyesuaian khusus halaman riwayat transaksi */
+        .transaction-card {
             display: flex;
-            justify-content: space-between;
             align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            flex-wrap: wrap;
         }
 
-        header a {
-            color: white;
-            text-decoration: none;
+        .transaction-card h3 {
+            margin: 0 0 7px;
         }
 
-        main {
-            max-width: 1000px;
-            margin: 35px auto;
-            padding: 0 20px;
+        .transaction-meta {
+            margin: 0 0 12px;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
         }
 
-        .card {
-            background: white;
-            padding: 25px;
-            border-radius: 12px;
-            box-shadow: 0 2px 10px rgba(0,0,0,.06);
-            margin-bottom: 20px;
+        .transaction-actions {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 12px;
         }
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
+        .status-completed {
+            background: #dceee2;
+            color: #216b41;
         }
 
-        th, td {
-            padding: 15px 10px;
-            border-bottom: 1px solid #e8ece8;
-            text-align: left;
+        .status-pending {
+            background: #fff1cc;
+            color: #8b6507;
         }
 
-        th {
-            color: #52705c;
+        .status-other {
+            background: #edf0e9;
+            color: #536252;
         }
 
-        .status {
-            display: inline-block;
-            padding: 6px 10px;
-            border-radius: 20px;
-            background: #fff1d6;
-            color: #946200;
-            font-size: 12px;
-            font-weight: bold;
-        }
-
-        .detail {
-            color: #246b45;
-            text-decoration: none;
-            font-weight: bold;
-        }
-
-        .empty {
+        .transaction-empty {
             text-align: center;
-            padding: 35px 10px;
+            padding: 48px 24px;
         }
 
-        .button {
-            display: inline-block;
-            background: #246b45;
-            color: white;
-            text-decoration: none;
-            padding: 11px 18px;
-            border-radius: 7px;
+        .transaction-empty h3 {
+            margin-bottom: 10px;
         }
 
-        .message {
-            padding: 12px;
-            border-radius: 7px;
-            margin-bottom: 15px;
+        .transaction-empty p {
+            margin-bottom: 24px;
+        }
+
+        .transaction-alert {
+            margin-bottom: 20px;
+            padding: 15px 18px;
+            border-radius: 12px;
             background: #fde8e7;
             color: #a32d27;
         }
 
-        .table-wrapper {
-            overflow-x: auto;
-        }
-
         @media (max-width: 650px) {
-            table {
-                min-width: 700px;
+            .transaction-card {
+                align-items: flex-start;
+            }
+
+            .transaction-actions {
+                align-items: flex-start;
+                width: 100%;
             }
         }
     </style>
@@ -113,87 +89,187 @@
 
 <body>
 
-<header>
-    <h2>SawitMart</h2>
-    <a th:href="@{/customer/home}">Kembali ke Katalog</a>
-</header>
+    <!-- NAVBAR EDITORIAL NATURAL -->
+    <header class="site-header">
+        <div class="container nav-inner">
 
-<main>
-    <h1>Riwayat Transaksi</h1>
-    <p>Lihat daftar pesanan dan status transaksi kamu.</p>
+            <a href="/customer/home"
+               th:href="@{/customer/home}"
+               class="logo">
+                Sawit<span>Mart.</span>
+                <small>PALMOS<br>COMMERCE</small>
+            </a>
 
-    <div th:if="${errorMessage}"
-         class="message"
-         th:text="${errorMessage}">
-    </div>
+            <nav class="desktop-nav">
+                <a href="/customer/home"
+                   th:href="@{/customer/home}">
+                    Beranda
+                </a>
 
-    <section class="card"
-             th:if="${transactions != null and !transactions.isEmpty()}">
+                <a href="/customer/home#catalog">
+                    Produk
+                </a>
 
-        <div class="table-wrapper">
-            <table>
-                <thead>
-                    <tr>
-                        <th>No. Invoice</th>
-                        <th>Tanggal</th>
-                        <th>Metode Pembayaran</th>
-                        <th>Total</th>
-                        <th>Status</th>
-                        <th>Aksi</th>
-                    </tr>
-                </thead>
+                <a href="/customer/cart"
+                   th:href="@{/customer/cart}">
+                    Keranjang
+                </a>
 
-                <tbody>
-                    <tr th:each="transaction : ${transactions}">
+                <a href="/customer/transactions"
+                   th:href="@{/customer/transactions}"
+                   class="selected">
+                    Riwayat
+                </a>
+            </nav>
 
-                        <td th:text="${transaction.invoiceNumber}">
-                            INV-0001
-                        </td>
+            <div class="nav-right">
+                <a class="cart-link"
+                   href="/customer/cart"
+                   th:href="@{/customer/cart}"
+                   aria-label="Lihat keranjang">
+                    🛒
+                </a>
 
-                        <td th:text="${#temporals.format(transaction.transactionDate, 'dd-MM-yyyy HH:mm')}">
-                            08-12-2026
-                        </td>
+                <a class="logout-btn"
+                   href="/logout"
+                   th:href="@{/logout}">
+                    Keluar ↗
+                </a>
+            </div>
 
-                        <td th:text="${transaction.paymentMethod}">
-                            Transfer Bank
-                        </td>
-
-                        <td th:text="${'Rp ' + #numbers.formatDecimal(transaction.total, 0, 'POINT', 2, 'COMMA')}">
-                            Rp 0
-                        </td>
-
-                        <td>
-                            <span class="status"
-                                  th:text="${transaction.status}">
-                                PENDING
-                            </span>
-                        </td>
-
-                        <td>
-                            <a class="detail"
-                               th:href="@{/customer/transactions/{id}(id=${transaction.id})}">
-                                Lihat Detail
-                            </a>
-                        </td>
-
-                    </tr>
-                </tbody>
-            </table>
         </div>
-    </section>
+    </header>
 
-    <section class="card empty"
-             th:if="${transactions == null or transactions.isEmpty()}">
+    <!-- KONTEN RIWAYAT -->
+    <main>
+        <section class="container section">
 
-        <h3>Belum Ada Transaksi</h3>
-        <p>Kamu belum memiliki riwayat pembelian.</p>
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow dark">
+                        CUSTOMER SPACE
+                    </span>
 
-        <a th:href="@{/customer/home}" class="button">
-            Mulai Belanja
-        </a>
-    </section>
+                    <h1 class="page-title">
+                        Riwayat Belanja
+                    </h1>
 
-</main>
+                    <p class="muted">
+                        Pantau status pesanan dan lihat
+                        detail transaksi belanjamu.
+                    </p>
+                </div>
+            </div>
 
+            <!-- PESAN ERROR BACKEND -->
+            <div class="transaction-alert"
+                 th:if="${errorMessage}"
+                 th:text="${errorMessage}">
+                Pesan kesalahan transaksi.
+            </div>
+
+            <!-- DAFTAR TRANSAKSI -->
+            <div class="order-stack"
+                 th:if="${transactions != null and !transactions.isEmpty()}">
+
+                <article class="order-card transaction-card"
+                         th:each="transaction : ${transactions}">
+
+                    <div class="transaction-info">
+
+                        <h3 th:text="${transaction.invoiceNumber}">
+                            INV-0001
+                        </h3>
+
+                        <p class="transaction-meta">
+                            <span th:text="${#temporals.format(
+                                transaction.transactionDate,
+                                'dd/MM/yyyy HH:mm'
+                            )}">
+                                08/12/2026 12:00
+                            </span>
+
+                            <span> · </span>
+
+                            <span th:text="${transaction.paymentMethod}">
+                                Transfer Bank
+                            </span>
+                        </p>
+
+                        <strong class="price"
+                                th:text="${'Rp ' + #numbers.formatDecimal(
+                                    transaction.total,
+                                    0,
+                                    'POINT',
+                                    2,
+                                    'COMMA'
+                                )}">
+                            Rp 0
+                        </strong>
+
+                    </div>
+
+                    <div class="transaction-actions">
+
+                        <!-- STATUS PESANAN -->
+                        <span class="status"
+                            th:classappend="${transaction.status.toString() == 'PENDING' ? 'status-pending' : 'status-completed'}"
+                            th:text="${transaction.status}">
+                            PENDING
+                        </span>
+
+                        <!-- DETAIL TRANSAKSI -->
+                        <a class="btn btn-outline btn-sm"
+                           th:href="@{/customer/transactions/{id}(
+                               id=${transaction.id}
+                           )}">
+                            Lihat Detail
+                        </a>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+            <!-- JIKA BELUM ADA TRANSAKSI -->
+            <div class="empty transaction-empty"
+                 th:if="${transactions == null or transactions.isEmpty()}">
+
+                <h3>Belum Ada Transaksi</h3>
+
+                <p>
+                    Kamu belum memiliki riwayat pembelian.
+                    Yuk, mulai belanja produk pilihan SawitMart.
+                </p>
+
+                <a class="btn btn-primary"
+                   href="/customer/home"
+                   th:href="@{/customer/home}">
+                    Jelajahi Produk
+                </a>
+
+            </div>
+
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="container footer-inner">
+
+            <div>
+                <strong>SawitMart.</strong>
+                <p>
+                    Marketplace produk olahan kelapa sawit.
+                </p>
+            </div>
+
+            <small>
+                SawitMart · PalmOS Commerce
+            </small>
+
+        </div>
+    </footer>
 </body>
 </html>
