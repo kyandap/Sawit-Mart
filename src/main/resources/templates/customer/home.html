@@ -1,3 +1,488 @@
 <!doctype html>
-<html lang="id" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Beranda Pelanggan | SawitMart</title><link rel="stylesheet" href="/css/style.css" th:href="@{/css/style.css}"></head>
-<body data-page="home" data-role="customer"><header class="site-header"><div class="container nav-inner"><a href="/customer/home" th:href="@{/customer/home}" class="logo">Sawit<span>Mart.</span><small>PALMOS<br>COMMERCE</small></a><nav class="desktop-nav"><a href="/customer/home" th:href="@{/customer/home}" class="selected">Beranda</a><a href="/customer/home#catalog" th:href="@{/customer/home#catalog}" class="">Produk</a><a href="/customer/cart" th:href="@{/customer/cart}" class="">Keranjang</a><a href="/customer/history" th:href="@{/customer/history}" class="">Riwayat</a></nav><div class="nav-right"><span class="user-email" data-user></span><a class="cart-link" href="/customer/cart" th:href="@{/customer/cart}" aria-label="Keranjang">🛒 <b id="navCartCount">0</b></a><button class="logout-btn" id="logoutBtn">Keluar ↗</button><button class="menu-btn" id="menuBtn" aria-label="Buka navigasi">☰</button></div></div><nav id="mobileNav" class="mobile-nav"><a href="/customer/home" th:href="@{/customer/home}" class="selected">Beranda</a><a href="/customer/home#catalog" th:href="@{/customer/home#catalog}" class="">Produk</a><a href="/customer/cart" th:href="@{/customer/cart}" class="">Keranjang</a><a href="/customer/history" th:href="@{/customer/history}" class="">Riwayat</a></nav></header><main><section class="hero-section"><div class="container hero"><div class="hero-text"><span class="eyebrow dark">PRODUK OLAHAN KELAPA SAWIT</span><h1>Dari Alam,<br>Untuk Kehidupan<span class="period">.</span></h1><p>Temukan berbagai produk olahan kelapa sawit berkualitas dengan pengalaman belanja yang mudah, aman, dan terpercaya.</p><div class="hero-actions"><a href="#catalog" class="btn btn-primary">🛒 &nbsp; Jelajahi Produk</a><a href="#categories" class="btn btn-outline">Lihat Kategori</a></div><div class="hero-perks"><span>♧ &nbsp; Produk Berkualitas</span><span>♧ &nbsp; Belanja Praktis</span><span>♧ &nbsp; Pilihan Beragam</span></div></div><div class="hero-photo"><img src="/images/hero-products.jpg" th:src="@{/images/hero-products.jpg}" alt="Produk olahan kelapa sawit dalam kemasan"></div></div></section><section class="container section" id="catalog"><div class="section-heading"><div><span class="eyebrow dark">KOLEKSI SAWITMART</span><h2>Produk Pilihan</h2><p class="muted">Produk kebutuhan sehari-hari dalam empat kategori.</p></div><span class="subnote">10 produk demo · Harga simulasi</span></div><div class="catalog-controls" id="categories"><input type="search" id="productSearch" placeholder="Cari minyak, sabun, krimer, lilin..." aria-label="Cari produk"><select id="productSort"><option value="featured">Produk pilihan</option><option value="low">Harga termurah</option><option value="high">Harga termahal</option></select></div><div class="chips" id="categoryFilters"></div><p class="result-count" id="resultsCount"></p><div class="product-grid" id="productGrid"></div></section><section class="container feature-banner"><div><span class="eyebrow">MENGENAL SAWITMART</span><h2>Belanja lebih mudah,<br>pilihan lebih alami.</h2><p>Jelajahi produk, masukkan ke keranjang, lalu pantau status pemesanan hingga invoice tersedia.</p></div><a href="/customer/cart" th:href="@{/customer/cart}" class="btn btn-gold">Lihat Keranjang ↗</a></section></main><footer class="footer"><div class="container footer-inner"><div><strong>SawitMart.</strong><p>Marketplace produk olahan kelapa sawit · Simulasi UAS PBO</p></div><small>Java 17 · Spring Boot · Thymeleaf · Versi frontend demo</small></div></footer><div id="toast" class="toast" role="status"></div><script src="/js/products.js" th:src="@{/js/products.js}"></script><script src="/js/app.js" th:src="@{/js/app.js}"></script></body></html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Beranda Pelanggan | SawitMart</title>
+    <link rel="stylesheet" href="/css/style.css" th:href="@{/css/style.css}" />
+    <style>
+      .sm-card {
+        background: #fff;
+        border: 1px solid #e8e8ed;
+        border-radius: 16px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        transition:
+          transform 0.18s ease,
+          box-shadow 0.18s ease;
+      }
+      .sm-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 26px rgba(0, 0, 0, 0.07);
+      }
+      .sm-card-img-link {
+        display: block;
+        aspect-ratio: 4/3;
+        overflow: hidden;
+        background: #f5f5f7;
+      }
+      .sm-card-img-link img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .sm-card-body {
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        flex: 1;
+      }
+      .sm-card-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+      }
+      .sm-badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: #f1f2f8;
+        color: #262363;
+        font-weight: 600;
+        font-size: 12px;
+      }
+      .sm-stock {
+        font-size: 12px;
+        font-weight: 600;
+        color: #216b3a;
+      }
+      .sm-stock.out {
+        color: #b91c1c;
+      }
+      .sm-card-title {
+        margin: 2px 0 0;
+        font-size: 16px;
+        line-height: 1.35;
+      }
+      .sm-card-title a {
+        color: inherit;
+        text-decoration: none;
+      }
+      .sm-card-title a:hover {
+        text-decoration: underline;
+      }
+      .sm-card-desc {
+        margin: 0;
+        font-size: 13px;
+        color: #666;
+        line-height: 1.45;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .sm-card-foot {
+        margin-top: auto;
+        padding-top: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        border-top: 1px solid #f0f0f4;
+      }
+      .sm-price {
+        font-weight: 700;
+        font-size: 16px;
+        color: #1f1d4d;
+      }
+      .sm-add-btn {
+        padding: 8px 14px;
+        border: 0;
+        border-radius: 9px;
+        background: #262363;
+        color: #fff;
+        font-weight: 600;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      .sm-add-btn:hover {
+        opacity: 0.92;
+      }
+      .sm-add-btn:disabled {
+        background: #cbd5e1;
+        color: #64748b;
+        cursor: not-allowed;
+      }
+      .sm-alert {
+        padding: 12px 16px;
+        border-radius: 10px;
+        margin-bottom: 18px;
+        font-size: 14px;
+        font-weight: 500;
+      }
+      .sm-alert.success {
+        background: #eaf8ef;
+        color: #216b3a;
+        border: 1px solid #bbf7d0;
+      }
+      .sm-alert.error {
+        background: #fff0f0;
+        color: #a52a2a;
+        border: 1px solid #fecaca;
+      }
+      .sm-chip {
+        padding: 8px 14px;
+        border: 1px solid #d8d8e3;
+        background: #fff;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        color: #333;
+      }
+      .sm-chip.active {
+        background: #262363;
+        color: #fff;
+        border-color: #262363;
+      }
+    </style>
+  </head>
+  <body data-page="home" data-role="customer">
+    <header class="site-header">
+      <div class="container nav-inner">
+        <a href="/customer/home" th:href="@{/customer/home}" class="logo"
+          >Sawit<span>Mart.</span><small>PALMOS<br />COMMERCE</small></a
+        >
+        <nav class="desktop-nav">
+          <a href="/customer/home" th:href="@{/customer/home}" class="selected"
+            >Beranda</a
+          >
+          <a href="#catalog">Produk</a>
+          <a href="/customer/cart" th:href="@{/customer/cart}">Keranjang</a>
+          <a href="/customer/transactions" th:href="@{/customer/transactions}"
+            >Riwayat</a
+          >
+        </nav>
+        <div class="nav-right">
+          <span
+            class="user-email"
+            th:text="${currentUser != null ? currentUser.name : ''}"
+            >Pelanggan</span
+          >
+          <a
+            class="cart-link"
+            href="/customer/cart"
+            th:href="@{/customer/cart}"
+            aria-label="Keranjang"
+          >
+            🛒
+            <b id="navCartCount" th:text="${cartCount != null ? cartCount : 0}"
+              >0</b
+            >
+          </a>
+          <a
+            class="logout-btn"
+            href="/logout"
+            th:href="@{/logout}"
+            style="text-decoration: none"
+            >Keluar ↗</a
+          >
+          <button
+            class="menu-btn"
+            id="menuBtn"
+            type="button"
+            aria-label="Buka navigasi"
+          >
+            ☰
+          </button>
+        </div>
+      </div>
+      <nav id="mobileNav" class="mobile-nav">
+        <a href="/customer/home" th:href="@{/customer/home}" class="selected"
+          >Beranda</a
+        >
+        <a href="#catalog">Produk</a>
+        <a href="/customer/cart" th:href="@{/customer/cart}">Keranjang</a>
+        <a href="/customer/transactions" th:href="@{/customer/transactions}"
+          >Riwayat</a
+        >
+        <a href="/logout" th:href="@{/logout}">Keluar ↗</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero-section">
+        <div class="container hero">
+          <div class="hero-text">
+            <span class="eyebrow dark">PRODUK OLAHAN KELAPA SAWIT</span>
+            <h1>
+              Dari Alam,<br />Untuk Kehidupan<span class="period">.</span>
+            </h1>
+            <p>
+              Temukan berbagai produk olahan kelapa sawit berkualitas dengan
+              pengalaman belanja yang mudah, aman, dan terpercaya.
+            </p>
+            <div class="hero-actions">
+              <a href="#catalog" class="btn btn-primary"
+                >🛒 &nbsp; Jelajahi Produk</a
+              >
+              <a href="#categories" class="btn btn-outline">Lihat Kategori</a>
+            </div>
+            <div class="hero-perks">
+              <span>♧ &nbsp; Produk Berkualitas</span>
+              <span>♧ &nbsp; Belanja Praktis</span>
+              <span>♧ &nbsp; Pilihan Beragam</span>
+            </div>
+          </div>
+          <div class="hero-photo">
+            <img
+              src="/images/hero-products.jpg"
+              th:src="@{/images/hero-products.jpg}"
+              alt="Produk olahan kelapa sawit dalam kemasan"
+            />
+          </div>
+        </div>
+      </section>
+
+      <section class="container section" id="catalog">
+        <div
+          th:if="${successMessage}"
+          class="sm-alert success"
+          th:text="${successMessage}"
+        ></div>
+        <div
+          th:if="${errorMessage}"
+          class="sm-alert error"
+          th:text="${errorMessage}"
+        ></div>
+
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow dark">KOLEKSI SAWITMART</span>
+            <h2>Produk Pilihan</h2>
+            <p class="muted">
+              Produk kebutuhan sehari-hari dari hasil olahan kelapa sawit.
+            </p>
+          </div>
+          <span
+            class="subnote"
+            th:text="${#lists.size(products) + ' produk tersedia · SawitMart'}"
+            >Produk tersedia</span
+          >
+        </div>
+
+        <div class="catalog-controls" id="categories">
+          <input
+            type="search"
+            id="productSearch"
+            placeholder="Cari minyak, sabun, krimer, lilin..."
+            aria-label="Cari produk"
+          />
+          <select id="productSort" aria-label="Urutkan produk">
+            <option value="featured">Produk pilihan</option>
+            <option value="low">Harga termurah</option>
+            <option value="high">Harga termahal</option>
+          </select>
+        </div>
+
+        <div class="chips" id="categoryFilters">
+          <button type="button" class="sm-chip active" data-category="ALL">
+            Semua
+          </button>
+          <button
+            type="button"
+            class="sm-chip"
+            th:each="cat : ${categories}"
+            th:attr="data-category=${cat}"
+            th:text="${cat}"
+          >
+            Kategori
+          </button>
+        </div>
+
+        <p
+          class="result-count"
+          id="resultsCount"
+          th:text="${'Menampilkan ' + #lists.size(products) + ' produk'}"
+        ></p>
+
+        <div
+          class="product-grid"
+          id="productGrid"
+          th:if="${!products.isEmpty()}"
+        >
+          <article
+            class="sm-card"
+            th:each="product, iter : ${products}"
+            th:attr="data-name=${product.name},data-category=${product.category},data-price=${product.price},data-order=${iter.index}"
+          >
+            <a
+              class="sm-card-img-link"
+              th:href="@{/customer/product-detail(id=${product.id})}"
+            >
+              <img
+                th:src="${product.image != null and !product.image.isEmpty() ? (#strings.startsWith(product.image, '/') or #strings.startsWith(product.image, 'http') ? product.image : '/images/' + product.image) : '/images/hero-products.jpg'}"
+                th:alt="${product.name}"
+                onerror="this.src = '/images/hero-products.jpg'"
+              />
+            </a>
+            <div class="sm-card-body">
+              <div class="sm-card-meta">
+                <span class="sm-badge" th:text="${product.category}"
+                  >Kategori</span
+                >
+                <span
+                  class="sm-stock"
+                  th:classappend="${product.stock <= 0} ? ' out'"
+                  th:text="${product.stock > 0 ? 'Stok: ' + product.stock : 'Stok Habis'}"
+                  >Stok: 10</span
+                >
+              </div>
+              <h3 class="sm-card-title">
+                <a
+                  th:href="@{/customer/product-detail(id=${product.id})}"
+                  th:text="${product.name}"
+                  >Nama Produk</a
+                >
+              </h3>
+              <p class="sm-card-desc" th:text="${product.description}">
+                Deskripsi produk
+              </p>
+              <div class="sm-card-foot">
+                <span
+                  class="sm-price"
+                  th:text="${'Rp ' + #numbers.formatDecimal(product.price, 0, 'POINT', 0, 'COMMA')}"
+                  >Rp 20.000</span
+                >
+                <form
+                  th:action="@{/customer/cart/add/{id}(id=${product.id})}"
+                  method="post"
+                  style="margin: 0"
+                >
+                  <input type="hidden" name="quantity" value="1" />
+                  <button
+                    type="submit"
+                    class="sm-add-btn"
+                    th:disabled="${product.stock <= 0}"
+                    th:text="${product.stock > 0 ? '+ Keranjang' : 'Habis'}"
+                  >
+                    + Keranjang
+                  </button>
+                </form>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div
+          class="empty"
+          th:if="${products.isEmpty()}"
+          style="text-align: center; padding: 40px 20px"
+        >
+          <p>Belum ada produk yang tersedia di katalog.</p>
+        </div>
+      </section>
+
+      <section class="container feature-banner">
+        <div>
+          <span class="eyebrow">MENGENAL SAWITMART</span>
+          <h2>Belanja lebih mudah,<br />pilihan lebih alami.</h2>
+          <p>
+            Jelajahi produk, masukkan ke keranjang, lalu pantau status pemesanan
+            hingga invoice tersedia.
+          </p>
+        </div>
+        <a
+          href="/customer/cart"
+          th:href="@{/customer/cart}"
+          class="btn btn-gold"
+          >Lihat Keranjang ↗</a
+        >
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <div>
+          <strong>SawitMart.</strong>
+          <p>Marketplace produk olahan kelapa sawit · UAS PBO</p>
+        </div>
+        <small>Java 17 · Spring Boot · Thymeleaf</small>
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        const menuBtn = document.getElementById("menuBtn");
+        const mobileNav = document.getElementById("mobileNav");
+        if (menuBtn && mobileNav) {
+          menuBtn.addEventListener("click", () =>
+            mobileNav.classList.toggle("open"),
+          );
+        }
+
+        const searchInput = document.getElementById("productSearch");
+        const sortSelect = document.getElementById("productSort");
+        const grid = document.getElementById("productGrid");
+        const resultsCount = document.getElementById("resultsCount");
+        const chips = Array.from(
+          document.querySelectorAll("#categoryFilters .sm-chip"),
+        );
+        if (!grid) return;
+
+        let activeCategory = "ALL";
+
+        function applyFilters() {
+          const keyword = (searchInput ? searchInput.value : "")
+            .trim()
+            .toLowerCase();
+          const sortBy = sortSelect ? sortSelect.value : "featured";
+          const cards = Array.from(grid.querySelectorAll(".sm-card"));
+
+          cards.sort((a, b) => {
+            if (sortBy === "low")
+              return Number(a.dataset.price) - Number(b.dataset.price);
+            if (sortBy === "high")
+              return Number(b.dataset.price) - Number(a.dataset.price);
+            return Number(a.dataset.order) - Number(b.dataset.order);
+          });
+
+          let visible = 0;
+          cards.forEach((card) => {
+            const name = (card.dataset.name || "").toLowerCase();
+            const cat = card.dataset.category || "";
+            const matchCat = activeCategory === "ALL" || cat === activeCategory;
+            const matchKey =
+              !keyword ||
+              name.includes(keyword) ||
+              cat.toLowerCase().includes(keyword);
+            const show = matchCat && matchKey;
+            card.style.display = show ? "" : "none";
+            if (show) visible++;
+            grid.appendChild(card);
+          });
+
+          if (resultsCount) {
+            resultsCount.textContent = `Menampilkan ${visible} produk`;
+          }
+        }
+
+        chips.forEach((chip) => {
+          chip.addEventListener("click", () => {
+            activeCategory = chip.dataset.category;
+            chips.forEach((c) => c.classList.toggle("active", c === chip));
+            applyFilters();
+          });
+        });
+
+        if (searchInput) searchInput.addEventListener("input", applyFilters);
+        if (sortSelect) sortSelect.addEventListener("change", applyFilters);
+      })();
+    </script>
+  </body>
+</html>

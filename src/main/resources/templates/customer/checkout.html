@@ -1,89 +1,211 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Checkout | SawitMart</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
     <style>
-        .page { max-width:850px; margin:35px auto; padding:0 24px; }
-        .top-nav { display:flex; justify-content:space-between; align-items:center; gap:15px; padding:18px 5%; background:white; border-bottom:1px solid #eee; }
-        .top-nav a { color:#262363; text-decoration:none; font-weight:600; }
-        .nav-links { display:flex; gap:20px; flex-wrap:wrap; }
-        .panel { background:white; border:1px solid #e8e8ed; border-radius:14px; padding:24px; margin:22px 0; }
-        .payment-option { display:flex; align-items:center; gap:12px; padding:15px; border:1px solid #e5e5eb; border-radius:9px; margin:12px 0; cursor:pointer; }
-        .payment-option input { accent-color:#262363; }
-        .btn { display:inline-block; padding:11px 17px; border:0; border-radius:8px; text-decoration:none; cursor:pointer; font-weight:600; }
-        .btn-primary { background:#262363; color:white; }
-        .btn-secondary { background:#eeeef3; color:#262363; }
-        .notice { padding:12px 15px; border-radius:8px; margin:15px 0; }
-        .error { background:#fff0f0; color:#a52a2a; }
-        .actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:20px; }
-        .note { color:#777; font-size:13px; }
-        @media(max-width:650px) {
-            .top-nav { align-items:flex-start; flex-direction:column; }
+      .page {
+        max-width: 850px;
+        margin: 35px auto;
+        padding: 0 24px;
+      }
+      .top-nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        padding: 18px 5%;
+        background: white;
+        border-bottom: 1px solid #eee;
+      }
+      .top-nav a {
+        color: #262363;
+        text-decoration: none;
+        font-weight: 600;
+      }
+      .nav-links {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+      }
+      .panel {
+        background: white;
+        border: 1px solid #e8e8ed;
+        border-radius: 14px;
+        padding: 24px;
+        margin: 22px 0;
+      }
+      .summary-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 0;
+        border-bottom: 1px solid #f0f0f4;
+        gap: 12px;
+      }
+      .summary-total {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 14px;
+        font-size: 18px;
+        font-weight: 700;
+        color: #262363;
+      }
+      .payment-option {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 15px;
+        border: 1px solid #e5e5eb;
+        border-radius: 9px;
+        margin: 12px 0;
+        cursor: pointer;
+      }
+      .payment-option input {
+        accent-color: #262363;
+      }
+      .btn {
+        display: inline-block;
+        padding: 11px 17px;
+        border: 0;
+        border-radius: 8px;
+        text-decoration: none;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .btn-primary {
+        background: #262363;
+        color: white;
+      }
+      .btn-secondary {
+        background: #eeeef3;
+        color: #262363;
+      }
+      .notice {
+        padding: 12px 15px;
+        border-radius: 8px;
+        margin: 15px 0;
+      }
+      .error {
+        background: #fff0f0;
+        color: #a52a2a;
+      }
+      .actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 20px;
+      }
+      .note {
+        color: #777;
+        font-size: 13px;
+      }
+      @media (max-width: 650px) {
+        .top-nav {
+          align-items: flex-start;
+          flex-direction: column;
         }
+      }
     </style>
-</head>
-<body>
-<nav class="top-nav">
-    <a th:href="@{/customer/home}">SawitMart.</a>
-    <div class="nav-links">
+  </head>
+  <body>
+    <nav class="top-nav">
+      <a th:href="@{/customer/home}">SawitMart.</a>
+      <div class="nav-links">
         <a th:href="@{/customer/home}">Beranda</a>
         <a th:href="@{/customer/cart}">Keranjang</a>
         <a th:href="@{/customer/transactions}">Riwayat</a>
         <a th:href="@{/logout}">Keluar</a>
-    </div>
-</nav>
+      </div>
+    </nav>
 
-<main class="page">
-    <a th:href="@{/customer/cart}" style="text-decoration:none;color:#262363;">← Kembali ke keranjang</a>
-    <h1>Checkout</h1>
-    <p>Periksa pesanan dan pilih metode pembayaran.</p>
+    <main class="page">
+      <a
+        th:href="@{/customer/cart}"
+        style="text-decoration: none; color: #262363"
+        >← Kembali ke keranjang</a
+      >
+      <h1>Checkout</h1>
+      <p>Periksa pesanan dan pilih metode pembayaran.</p>
 
-    <div th:if="${errorMessage}" class="notice error" th:text="${errorMessage}"></div>
+      <div
+        th:if="${errorMessage}"
+        class="notice error"
+        th:text="${errorMessage}"
+      ></div>
 
-    <section class="panel">
+      <section class="panel">
         <h2>Ringkasan Pesanan</h2>
-        <div th:each="item : ${cart}">
-            <p>
-                <strong th:text="${'Produk ID: ' + item.key}">Produk</strong>
-                <span th:text="${' - Jumlah: ' + item.value}">- Jumlah: 1</span>
-            </p>
+        <div class="summary-row" th:each="item : ${cartItems}">
+          <div>
+            <strong th:text="${item.key.name}">Nama Produk</strong><br />
+            <small
+              class="note"
+              th:text="${item.value + ' x Rp ' + #numbers.formatDecimal(item.key.price, 0, 'POINT', 0, 'COMMA')}"
+            >
+              1 x Rp 20.000
+            </small>
+          </div>
+          <strong
+            th:text="${'Rp ' + #numbers.formatDecimal(item.key.price * item.value, 0, 'POINT', 0, 'COMMA')}"
+          >
+            Rp 20.000
+          </strong>
         </div>
-        <p class="note">Total pembayaran akan dihitung otomatis saat pesanan diproses.</p>
-    </section>
+        <div class="summary-total">
+          <span>Total Pembayaran</span>
+          <span
+            th:text="${'Rp ' + #numbers.formatDecimal(total, 0, 'POINT', 0, 'COMMA')}"
+            >Rp 0</span
+          >
+        </div>
+      </section>
 
-    <section class="panel">
+      <section class="panel">
         <h2>Metode Pembayaran</h2>
         <form th:action="@{/customer/checkout}" method="post">
-            <label class="payment-option">
-                <input type="radio" name="paymentMethod" value="TRANSFER" required>
-                <span>
-                    <strong>Transfer Bank</strong><br>
-                    <small class="note">Simulasi pembayaran melalui transfer.</small>
-                </span>
-            </label>
+          <label class="payment-option">
+            <input
+              type="radio"
+              name="paymentMethod"
+              value="TRANSFER"
+              required
+            />
+            <span>
+              <strong>Transfer Bank</strong><br />
+              <small class="note">Simulasi pembayaran melalui transfer.</small>
+            </span>
+          </label>
 
-            <label class="payment-option">
-                <input type="radio" name="paymentMethod" value="COD" required>
-                <span>
-                    <strong>Cash on Delivery (COD)</strong><br>
-                    <small class="note">Pembayaran dilakukan saat pesanan diterima.</small>
-                </span>
-            </label>
+          <label class="payment-option">
+            <input type="radio" name="paymentMethod" value="COD" required />
+            <span>
+              <strong>Cash on Delivery (COD)</strong><br />
+              <small class="note"
+                >Pembayaran dilakukan saat pesanan diterima.</small
+              >
+            </span>
+          </label>
 
-            <p class="note">Pesanan akan berstatus menunggu konfirmasi admin setelah checkout.</p>
+          <p class="note">
+            Pesanan akan berstatus menunggu konfirmasi admin setelah checkout.
+          </p>
 
-            <div class="actions">
-                <a class="btn btn-secondary" th:href="@{/customer/cart}">Kembali</a>
-                <button class="btn btn-primary" type="submit"
-                        onclick="return confirm('Lanjutkan checkout pesanan ini?')">
-                    Buat Pesanan →
-                </button>
-            </div>
+          <div class="actions">
+            <a class="btn btn-secondary" th:href="@{/customer/cart}">Kembali</a>
+            <button
+              class="btn btn-primary"
+              type="submit"
+              onclick="return confirm('Lanjutkan checkout pesanan ini?');"
+            >
+              Buat Pesanan →
+            </button>
+          </div>
         </form>
-    </section>
-</main>
-</body>
+      </section>
+    </main>
+  </body>
 </html>
