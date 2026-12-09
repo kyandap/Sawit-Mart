@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Masuk | SawitMart</title>
+    <link rel="stylesheet" href="/css/style.css" th:href="@{/css/style.css}" />
+  </head>
+  <body data-page="login" data-role="guest">
+    <main>
+      <div class="login-layout">
+        <div class="login-cover">
+          <a href="/login" th:href="@{/login}" class="login-logo"
+            >Sawit<span>Mart.</span></a
+          >
+          <div class="login-cover-copy">
+            <span class="eyebrow">WELCOME TO SAWITMART / 2026</span>
+            <h1>Produk alami.<br /><em>Belanja mudah.</em></h1>
+            <p>
+              Belanja kebutuhan olahan sawit dan kelola transaksi dalam satu
+              pengalaman yang nyaman.
+            </p>
+            <div class="login-tags">
+              <span>10 Produk Pilihan</span>
+              <span>4 Kategori</span>
+              <span>2 Peran Pengguna</span>
+            </div>
+          </div>
+          <img
+            src="/images/hero-products.jpg"
+            th:src="@{/images/hero-products.jpg}"
+            alt="Produk minyak dan sabun"
+          />
+        </div>
+
+        <div class="login-side">
+          <div class="login-formbox">
+            <span class="eyebrow dark">LANGKAH 01 / PILIH PERAN</span>
+            <h2>Selamat datang.</h2>
+            <p class="muted">
+              Masuk sebagai pelanggan untuk berbelanja, atau admin untuk
+              mengelola toko.
+            </p>
+
+            <div class="role-options">
+              <button
+                type="button"
+                class="role-option active"
+                data-role-choice="customer"
+                onclick="selectRole('customer')"
+              >
+                <span class="role-emoji">🛍</span>
+                <strong>Pelanggan</strong>
+                <small>Katalog, keranjang, checkout &amp; riwayat</small>
+              </button>
+              <button
+                type="button"
+                class="role-option"
+                data-role-choice="admin"
+                onclick="selectRole('admin')"
+              >
+                <span class="role-emoji">▦</span>
+                <strong>Admin</strong>
+                <small>Produk, dashboard &amp; transaksi</small>
+              </button>
+            </div>
+
+            <!-- Notifikasi error login atau pesan berhasil logout dari AuthController -->
+            <div
+              th:if="${errorMessage}"
+              style="
+                background: #fee2e2;
+                color: #991b1b;
+                padding: 10px 14px;
+                border-radius: 8px;
+                margin-bottom: 14px;
+                font-size: 0.9rem;
+              "
+              th:text="${errorMessage}"
+            ></div>
+            <div
+              th:if="${successMessage}"
+              style="
+                background: #dcfce7;
+                color: #166534;
+                padding: 10px 14px;
+                border-radius: 8px;
+                margin-bottom: 14px;
+                font-size: 0.9rem;
+              "
+              th:text="${successMessage}"
+            ></div>
+
+            <form
+              id="backendLoginForm"
+              th:action="@{/login}"
+              action="/login"
+              method="post"
+              class="form-stack"
+            >
+              <label
+                >Username
+                <input
+                  id="loginUsername"
+                  name="username"
+                  type="text"
+                  th:value="${username}"
+                  required
+                  autocomplete="username"
+                  placeholder="Masukkan username (customer / admin)"
+                />
+              </label>
+              <label
+                >Kata sandi
+                <input
+                  id="loginPassword"
+                  name="password"
+                  type="password"
+                  required
+                  autocomplete="current-password"
+                  placeholder="Masukkan kata sandi"
+                />
+              </label>
+              <button type="submit" class="btn btn-primary" id="loginButton">
+                Masuk sebagai Pelanggan →
+              </button>
+            </form>
+
+            <p class="fineprint">
+              Akun Demo — <strong>Pelanggan:</strong> <code>customer</code> /
+              <code>customer123</code> | <strong>Admin:</strong>
+              <code>admin</code> / <code>admin123</code>
+            </p>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <div id="toast" class="toast" role="status"></div>
+    <script>
+      function selectRole(role) {
+        document.querySelectorAll(".role-option").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.roleChoice === role);
+        });
+        const btnSubmit = document.getElementById("loginButton");
+        const inputUser = document.getElementById("loginUsername");
+        if (role === "admin") {
+          btnSubmit.textContent = "Masuk sebagai Admin →";
+          if (!inputUser.value) inputUser.placeholder = "admin";
+        } else {
+          btnSubmit.textContent = "Masuk sebagai Pelanggan →";
+          if (!inputUser.value) inputUser.placeholder = "customer";
+        }
+      }
+    </script>
+  </body>
+</html>

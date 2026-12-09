@@ -37,6 +37,14 @@ public class AdminService {
         );
     }
 
+    // Menghitung transaksi yang sudah selesai
+    public int getCompletedTransactions() {
+        return jdbcTemplate.queryForObject(
+            "SELECT COUNT(*) FROM transactions WHERE status = 'COMPLETED'",
+            Integer.class
+        );
+    }
+
     // Mengambil seluruh transaksi
     public java.util.List<java.util.Map<String, Object>> getAllTransactions() {
         String sql = """
