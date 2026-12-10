@@ -4,111 +4,374 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Transaksi - SawitMart</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <link rel="stylesheet" href="/css/style.css" th:href="@{/css/style.css}">
+
     <style>
-        .admin-page { max-width:1200px; margin:35px auto; padding:0 24px; }
-        .top-nav { display:flex; justify-content:space-between; align-items:center; gap:15px; padding:18px 5%; background:white; border-bottom:1px solid #eee; }
-        .top-nav a { color:#262363; text-decoration:none; font-weight:600; }
-        .nav-links { display:flex; gap:22px; align-items:center; flex-wrap:wrap; }
-        .heading { margin-bottom:25px; }
-        .panel { background:white; border:1px solid #e8e8ed; border-radius:14px; padding:22px; }
-        .table-wrap { overflow-x:auto; }
-        table { width:100%; border-collapse:collapse; min-width:850px; }
-        th,td { padding:14px 12px; border-bottom:1px solid #ededf1; text-align:left; font-size:14px; }
-        th { background:#f7f7fa; }
-        .btn { display:inline-block; padding:9px 13px; border:0; border-radius:8px; text-decoration:none; cursor:pointer; font-weight:600; font-size:13px; }
-        .btn-primary { background:#262363; color:white; }
-        .btn-secondary { background:#eeeef3; color:#262363; }
-        .btn-confirm { background:#e8f7ed; color:#216b3a; }
-        .status { display:inline-block; padding:5px 9px; border-radius:20px; font-size:12px; font-weight:600; }
-        .pending { background:#fff3d9; color:#946200; }
-        .completed { background:#e8f7ed; color:#216b3a; }
-        .notice { padding:12px 15px; border-radius:8px; margin-bottom:15px; }
-        .success { background:#eaf8ef; color:#216b3a; }
-        .error { background:#fff0f0; color:#a52a2a; }
-        .actions { display:flex; gap:7px; align-items:center; flex-wrap:wrap; }
-        .actions form { margin:0; }
-        @media(max-width:650px) {
-            .top-nav { align-items:flex-start; flex-direction:column; }
+        /* Halaman transaksi admin: tampilan saja, tanpa mengubah logika backend. */
+        .admin-transactions {
+            padding-top: 56px;
+            padding-bottom: 64px;
+        }
+
+        .admin-transactions .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .admin-transactions .page-heading h1 {
+            margin: 8px 0 10px;
+            color: var(--deep);
+            font-family: var(--serif);
+            font-size: clamp(38px, 4vw, 58px);
+            line-height: 1.12;
+        }
+
+        .admin-transactions .page-heading p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 15px;
+        }
+
+        .admin-transactions .panel {
+            overflow: hidden;
+            padding: 28px;
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            background: var(--card);
+            box-shadow: 0 10px 35px rgba(25, 60, 37, 0.05);
+        }
+
+        .admin-transactions .panel-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .admin-transactions .panel-heading h2 {
+            margin: 0;
+            color: var(--deep);
+            font-family: var(--serif);
+            font-size: 29px;
+            line-height: 1.2;
+        }
+
+        .admin-transactions .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+        }
+
+        .admin-transactions table {
+            width: 100%;
+            min-width: 1000px;
+            border-collapse: collapse;
+            background: #fff;
+        }
+
+        .admin-transactions th,
+        .admin-transactions td {
+            padding: 17px 15px;
+            border-bottom: 1px solid var(--line);
+            text-align: left;
+            vertical-align: middle;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .admin-transactions th {
+            background: var(--cream);
+            color: var(--deep);
+            font-size: 12px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .admin-transactions tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .admin-transactions tbody tr:hover {
+            background: #fafbf7;
+        }
+
+        .admin-transactions td:nth-child(2) {
+            min-width: 190px;
+            overflow-wrap: anywhere;
+            font-weight: 700;
+            color: var(--deep);
+        }
+
+        .admin-transactions td:nth-child(5) {
+            font-weight: 800;
+            color: var(--green);
+            white-space: nowrap;
+        }
+
+        .admin-transactions .status {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 7px 12px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            line-height: 1.35;
+            white-space: nowrap;
+        }
+
+        .admin-transactions .status.pending {
+            background: #fff1cc;
+            color: #8b6507;
+        }
+
+        .admin-transactions .status.completed {
+            background: #e0f0e4;
+            color: #236a38;
+        }
+
+        .admin-transactions .actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .admin-transactions .actions form {
+            margin: 0;
+        }
+
+        .admin-transactions .btn {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 38px;
+            padding: 9px 14px;
+            border: 1px solid transparent;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .admin-transactions .btn:hover {
+            transform: none;
+        }
+
+        .admin-transactions .btn-primary {
+            background: var(--green);
+            border-color: var(--green);
+            color: #fff;
+        }
+
+        .admin-transactions .btn-primary:hover {
+            background: var(--deep);
+            border-color: var(--deep);
+        }
+
+        .admin-transactions .btn-secondary {
+            background: #f0f3e7;
+            color: var(--deep);
+        }
+
+        .admin-transactions .btn-secondary:hover {
+            background: #e4ead8;
+        }
+
+        .admin-transactions .btn-confirm {
+            background: #e0f0e4;
+            color: #236a38;
+        }
+
+        .admin-transactions .btn-confirm:hover {
+            background: #cce5d3;
+        }
+
+        .admin-transactions .notice {
+            padding: 14px 18px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            font-size: 14px;
+        }
+
+        .admin-transactions .notice.success {
+            background: #eaf8ef;
+            color: #216b3a;
+        }
+
+        .admin-transactions .notice.error {
+            background: #fff0f0;
+            color: #a52a2a;
+        }
+
+        .admin-transactions .panel-footer {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 22px;
+        }
+
+        .admin-transactions .empty-cell {
+            padding: 40px 25px;
+            text-align: center;
+            color: var(--muted);
+        }
+
+        @media (max-width: 760px) {
+            .admin-transactions {
+                padding-top: 38px;
+            }
+
+            .admin-transactions .panel {
+                padding: 16px;
+            }
+
+            .admin-transactions .panel-heading h2 {
+                font-size: 26px;
+            }
+
+            .admin-transactions .panel-footer {
+                justify-content: stretch;
+            }
+
+            .admin-transactions .panel-footer .btn {
+                width: 100%;
+            }
         }
     </style>
 </head>
 <body>
-<nav class="top-nav">
-    <a th:href="@{/admin/dashboard}">SawitMart Admin</a>
-    <div class="nav-links">
-        <a th:href="@{/admin/dashboard}">Dashboard</a>
-        <a th:href="@{/admin/products}">Kelola Produk</a>
-        <a th:href="@{/admin/transactions}">Transaksi</a>
-        <a th:href="@{/logout}">Keluar</a>
-    </div>
-</nav>
+    <!-- Navigasi admin memakai komponen visual SawitMart yang sama. -->
+    <header class="site-header">
+        <div class="container nav-inner">
+            <a class="logo" href="/admin/dashboard" th:href="@{/admin/dashboard}">
+                Sawit<span>Mart.</span>
+                <small>ADMIN<br>COMMERCE</small>
+            </a>
 
-<main class="admin-page">
-    <div class="heading">
-        <h1>Pesanan Masuk</h1>
-        <p>Kelola dan konfirmasi pesanan pelanggan SawitMart.</p>
-    </div>
+            <nav class="desktop-nav" aria-label="Navigasi admin">
+                <a href="/admin/dashboard" th:href="@{/admin/dashboard}">Dashboard</a>
+                <a href="/admin/products" th:href="@{/admin/products}">Kelola Produk</a>
+                <a class="selected" href="/admin/transactions" th:href="@{/admin/transactions}">Transaksi</a>
+            </nav>
 
-    <div th:if="${successMessage}" class="notice success" th:text="${successMessage}"></div>
-    <div th:if="${errorMessage}" class="notice error" th:text="${errorMessage}"></div>
-
-    <section class="panel">
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr>
-                        <th>No.</th>
-                        <th>Invoice</th>
-                        <th>Pelanggan</th>
-                        <th>Tanggal</th>
-                        <th>Total</th>
-                        <th>Pembayaran</th>
-                        <th>Status</th>
-                        <th>Aksi</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr th:each="trx, iter : ${transactions}">
-                        <td th:text="${iter.count}">1</td>
-                        <td th:text="${trx.invoice_number}">INV-001</td>
-                        <td th:text="${trx.customer_name}">Pelanggan</td>
-                        <td th:text="${trx.transaction_date}">Tanggal</td>
-                        <td th:text="${'Rp ' + #numbers.formatDecimal(trx.total, 0, 'POINT', 0, 'COMMA')}">Rp 20.000</td>
-                        <td th:text="${trx.payment_method}">COD</td>
-                        <td>
-                            <span class="status"
-                                  th:classappend="${trx.status == 'PENDING'} ? ' pending' : ' completed'"
-                                  th:text="${trx.status == 'PENDING'} ? 'Menunggu Konfirmasi' : 'Selesai'">
-                                Status
-                            </span>
-                        </td>
-                        <td>
-                            <div class="actions">
-                                <a class="btn btn-secondary"
-                                   th:href="@{/admin/transactions/{id}(id=${trx.id})}">Detail</a>
-                                <form th:if="${trx.status == 'PENDING'}"
-                                      th:action="@{/admin/transactions/{id}/confirm(id=${trx.id})}"
-                                      method="post"
-                                      onsubmit="return confirm('Yakin ingin mengonfirmasi pesanan ini?')">
-                                    <button class="btn btn-confirm" type="submit">Konfirmasi</button>
-                                </form>
-                            </div>
-                        </td>
-                    </tr>
-                    <tr th:if="${#lists.isEmpty(transactions)}">
-                        <td colspan="8" style="text-align:center;padding:25px;">
-                            Belum ada transaksi.
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+            <div class="nav-right">
+                <a class="logout-btn" href="/logout" th:href="@{/logout}">Keluar ↗</a>
+                <button class="menu-btn" id="menuBtn" type="button" aria-label="Buka navigasi" aria-expanded="false">☰</button>
+            </div>
         </div>
 
-        <div style="margin-top:20px;">
-            <a class="btn btn-secondary" th:href="@{/admin/dashboard}">Kembali ke Dashboard</a>
+        <nav class="mobile-nav" id="mobileNav" aria-label="Navigasi admin seluler">
+            <a href="/admin/dashboard" th:href="@{/admin/dashboard}">Dashboard</a>
+            <a href="/admin/products" th:href="@{/admin/products}">Kelola Produk</a>
+            <a class="selected" href="/admin/transactions" th:href="@{/admin/transactions}">Transaksi</a>
+            <a href="/logout" th:href="@{/logout}">Keluar ↗</a>
+        </nav>
+    </header>
+
+    <main class="container admin-transactions">
+        <div class="page-heading">
+            <div>
+                <span class="eyebrow dark">ADMIN SPACE / TRANSAKSI</span>
+                <h1>Pesanan Masuk</h1>
+                <p>Kelola dan konfirmasi pesanan pelanggan SawitMart.</p>
+            </div>
         </div>
-    </section>
-</main>
+
+        <div class="notice success" th:if="${successMessage}" th:text="${successMessage}"></div>
+        <div class="notice error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+
+        <section class="panel">
+            <div class="panel-heading">
+                <h2>Daftar Transaksi</h2>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>No.</th>
+                            <th>Invoice</th>
+                            <th>Pelanggan</th>
+                            <th>Tanggal</th>
+                            <th>Total</th>
+                            <th>Pembayaran</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="trx, iter : ${transactions}">
+                            <td th:text="${iter.count}">1</td>
+                            <td th:text="${trx.invoice_number}">INV-001</td>
+                            <td th:text="${trx.customer_name}">Pelanggan</td>
+                            <td th:text="${trx.transaction_date}">Tanggal</td>
+                            <td th:text="${'Rp ' + #numbers.formatDecimal(trx.total, 0, 'POINT', 0, 'COMMA')}">Rp 20.000</td>
+                            <td th:text="${trx.payment_method}">COD</td>
+                            <td>
+                                <span class="status"
+                                      th:classappend="${trx.status == 'PENDING'} ? ' pending' : ' completed'"
+                                      th:text="${trx.status == 'PENDING'} ? 'Menunggu Konfirmasi' : 'Selesai'">
+                                    Status
+                                </span>
+                            </td>
+                            <td>
+                                <div class="actions">
+                                    <a class="btn btn-secondary"
+                                       th:href="@{/admin/transactions/{id}(id=${trx.id})}">Detail</a>
+
+                                    <form th:if="${trx.status == 'PENDING'}"
+                                          th:action="@{/admin/transactions/{id}/confirm(id=${trx.id})}"
+                                          method="post"
+                                          onsubmit="return confirm('Yakin ingin mengonfirmasi pesanan ini?')">
+                                        <button class="btn btn-confirm" type="submit">Konfirmasi</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <tr th:if="${#lists.isEmpty(transactions)}">
+                            <td class="empty-cell" colspan="8">Belum ada transaksi.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="panel-footer">
+                <a class="btn btn-secondary" href="/admin/dashboard" th:href="@{/admin/dashboard}">
+                    Kembali ke Dashboard
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div>
+                <strong>SawitMart.</strong>
+                <p>Marketplace produk olahan kelapa sawit.</p>
+            </div>
+            <small>Admin Panel · PalmOS Commerce</small>
+        </div>
+    </footer>
+
+    <script>
+        const menuButton = document.getElementById('menuBtn');
+        const mobileNavigation = document.getElementById('mobileNav');
+
+        if (menuButton && mobileNavigation) {
+            menuButton.addEventListener('click', () => {
+                const isOpen = mobileNavigation.classList.toggle('open');
+                menuButton.setAttribute('aria-expanded', String(isOpen));
+            });
+        }
+    </script>
 </body>
 </html>

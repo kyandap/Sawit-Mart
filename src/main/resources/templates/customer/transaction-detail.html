@@ -1,233 +1,339 @@
-
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Detail Transaksi - SawitMart</title>
+    <title>Detail Transaksi | SawitMart</title>
+    <link rel="stylesheet" href="/css/style.css" th:href="@{/css/style.css}">
 
     <style>
-        * {
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
+        /* Tampilan khusus detail transaksi — tidak mengubah logika backend. */
+        .transaction-detail-page {
+            padding-top: 56px;
+            padding-bottom: 32px;
         }
 
-        body {
-            margin: 0;
-            background: #f5f7f5;
-            color: #26352b;
+        .transaction-heading {
+            margin-bottom: 30px;
         }
 
-        header {
-            background: #246b45;
-            color: white;
-            padding: 20px 7%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        header a {
-            color: white;
-            text-decoration: none;
-        }
-
-        main {
-            max-width: 850px;
-            margin: 35px auto;
-            padding: 0 20px;
-        }
-
-        .card {
-            background: white;
-            padding: 25px;
-            border-radius: 12px;
-            box-shadow: 0 2px 10px rgba(0,0,0,.06);
+        .transaction-heading .back-link {
             margin-bottom: 20px;
         }
 
-        h1 {
-            margin-top: 0;
+        .transaction-heading > p {
+            margin: 8px 0 0;
         }
 
-        .info {
+        .detail-content {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 18px;
+            grid-template-columns: minmax(0, 1fr) minmax(300px, .68fr);
+            align-items: start;
+            gap: 24px;
         }
 
-        .info-item {
-            padding-bottom: 12px;
-            border-bottom: 1px solid #e8ece8;
+        .detail-section {
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            background: #fff;
+            padding: 28px;
+            box-shadow: 0 6px 24px #244b2c08;
         }
 
-        .info-item small {
+        .detail-section h2 {
+            color: var(--deep);
+            font-size: 29px;
+            line-height: 1.15;
+            margin: 0 0 23px;
+        }
+
+        .order-details-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px 18px;
+        }
+
+        .detail-field {
+            min-width: 0;
+            border-bottom: 1px solid var(--line);
+            padding-bottom: 16px;
+        }
+
+        .detail-field small {
             display: block;
-            color: #718075;
-            margin-bottom: 6px;
+            color: var(--muted);
+            font-size: 12px;
+            margin-bottom: 7px;
         }
 
-        .info-item strong {
+        .detail-field strong {
+            display: block;
+            color: var(--ink);
+            font-size: 14px;
             overflow-wrap: anywhere;
         }
 
-        .status {
-            display: inline-block;
-            padding: 6px 12px;
-            border-radius: 20px;
-            background: #fff1d6;
-            color: #946200;
-            font-size: 13px;
+        .detail-status {
+            display: inline-flex;
+            align-items: center;
+            padding: 7px 13px;
+            border-radius: 50px;
+            background: #fff1cc;
+            color: #8b6507;
+            font-size: 12px;
+            font-weight: 700;
         }
 
-        table {
+        .product-details {
+            grid-column: 1 / -1;
+        }
+
+        .product-table-wrap {
             width: 100%;
-            border-collapse: collapse;
-        }
-
-        th, td {
-            padding: 13px 10px;
-            border-bottom: 1px solid #e8ece8;
-            text-align: left;
-        }
-
-        th {
-            color: #52705c;
-        }
-
-        .total {
-            text-align: right;
-            margin-top: 20px;
-            font-size: 20px;
-            font-weight: bold;
-            color: #246b45;
-        }
-
-        .button {
-            display: inline-block;
-            background: #246b45;
-            color: white;
-            text-decoration: none;
-            padding: 12px 18px;
-            border-radius: 7px;
-        }
-
-        .table-wrapper {
             overflow-x: auto;
         }
 
-        @media (max-width: 600px) {
-            .info {
+        .product-detail-table {
+            width: 100%;
+            min-width: 560px;
+            border-collapse: collapse;
+        }
+
+        .product-detail-table th,
+        .product-detail-table td {
+            padding: 15px 12px;
+            border-bottom: 1px solid var(--line);
+            text-align: left;
+            font-size: 13px;
+        }
+
+        .product-detail-table th {
+            background: var(--cream);
+            color: var(--deep);
+            font-weight: 700;
+        }
+
+        .product-detail-table th:last-child,
+        .product-detail-table td:last-child {
+            text-align: right;
+        }
+
+        .product-detail-table td:first-child {
+            font-weight: 600;
+        }
+
+        .order-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 1px solid var(--line);
+        }
+
+        .order-total span:first-child {
+            color: var(--deep);
+            font-weight: 700;
+        }
+
+        .order-total .total-amount {
+            font-size: 25px;
+            color: var(--green);
+            font-weight: 800;
+        }
+
+        .invoice-note {
+            background: var(--cream);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            padding: 28px;
+        }
+
+        .invoice-note h2 {
+            color: var(--deep);
+            font-size: 29px;
+            line-height: 1.15;
+            margin: 0 0 12px;
+        }
+
+        .invoice-note p {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.8;
+            margin: 0 0 20px;
+        }
+
+        .detail-footer-action {
+            margin-top: 26px;
+        }
+
+        @media (max-width: 820px) {
+            .detail-content {
                 grid-template-columns: 1fr;
             }
 
-            table {
-                min-width: 550px;
+            .product-details {
+                grid-column: auto;
+            }
+
+            .transaction-detail-page {
+                padding-top: 36px;
+            }
+        }
+
+        @media (max-width: 540px) {
+            .order-details-list {
+                grid-template-columns: 1fr;
+            }
+
+            .detail-section,
+            .invoice-note {
+                padding: 20px;
+            }
+
+            .detail-section h2,
+            .invoice-note h2 {
+                font-size: 25px;
+            }
+
+            .order-total .total-amount {
+                font-size: 22px;
             }
         }
     </style>
 </head>
 
-<body>
+<body data-page="transaction-detail" data-role="customer">
+    <!-- Navbar konsisten dengan halaman pelanggan SawitMart -->
+    <header class="site-header">
+        <div class="container nav-inner">
+            <a class="logo" href="/customer/home" th:href="@{/customer/home}">
+                Sawit<span>Mart.</span><small>PALMOS<br>COMMERCE</small>
+            </a>
 
-<header>
-    <h2>SawitMart</h2>
-    <a th:href="@{/customer/transactions}">Kembali ke Riwayat</a>
-</header>
+            <nav class="desktop-nav" aria-label="Navigasi pelanggan">
+                <a href="/customer/home" th:href="@{/customer/home}">Beranda</a>
+                <a href="/customer/home#catalog" th:href="@{/customer/home} + '#catalog'">Produk</a>
+                <a href="/customer/cart" th:href="@{/customer/cart}">Keranjang</a>
+                <a class="selected" href="/customer/transactions" th:href="@{/customer/transactions}">Riwayat</a>
+            </nav>
 
-<main>
-
-    <h1>Detail Transaksi</h1>
-    <p>Informasi lengkap pesanan kamu.</p>
-
-    <section class="card">
-        <h3>Informasi Pesanan</h3>
-
-        <div class="info">
-
-            <div class="info-item">
-                <small>Nomor Invoice</small>
-                <strong th:text="${transaction.invoiceNumber}">
-                    INV-0001
-                </strong>
+            <div class="nav-right">
+                <a class="cart-link" href="/customer/cart" th:href="@{/customer/cart}" aria-label="Keranjang">🛒</a>
+                <a class="logout-btn" href="/logout" th:href="@{/logout}">Keluar ↗</a>
+                <button class="menu-btn" id="menuBtn" type="button" aria-label="Buka navigasi" aria-expanded="false">☰</button>
             </div>
-
-            <div class="info-item">
-                <small>Tanggal Transaksi</small>
-                <strong th:text="${#temporals.format(transaction.transactionDate, 'dd-MM-yyyy HH:mm')}">
-                    08-12-2026
-                </strong>
-            </div>
-
-            <div class="info-item">
-                <small>Metode Pembayaran</small>
-                <strong th:text="${transaction.paymentMethod}">
-                    Transfer Bank
-                </strong>
-            </div>
-
-            <div class="info-item">
-                <small>Status Transaksi</small>
-                <span class="status"
-                      th:text="${transaction.status}">
-                    PENDING
-                </span>
-            </div>
-
-        </div>
-    </section>
-
-    <section class="card">
-        <h3>Rincian Produk</h3>
-
-        <div class="table-wrapper">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Nama Produk</th>
-                        <th>Harga</th>
-                        <th>Jumlah</th>
-                        <th>Subtotal</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    <tr th:each="detail : ${transaction.details}">
-
-                        <td th:text="${detail.product.name}">
-                            Nama Produk
-                        </td>
-
-                        <td th:text="${'Rp ' + #numbers.formatDecimal(detail.price, 0, 'POINT', 2, 'COMMA')}">
-                            Rp 0
-                        </td>
-
-                        <td th:text="${detail.quantity}">
-                            1
-                        </td>
-
-                        <td th:text="${'Rp ' + #numbers.formatDecimal(detail.subtotal, 0, 'POINT', 2, 'COMMA')}">
-                            Rp 0
-                        </td>
-
-                    </tr>
-                </tbody>
-            </table>
         </div>
 
-        <div class="total">
-            Total:
-            <span th:text="${'Rp ' + #numbers.formatDecimal(transaction.total, 0, 'POINT', 2, 'COMMA')}">
-                Rp 0
-            </span>
+        <nav class="mobile-nav" id="mobileNav" aria-label="Navigasi pelanggan versi mobile">
+            <a href="/customer/home" th:href="@{/customer/home}">Beranda</a>
+            <a href="/customer/home#catalog" th:href="@{/customer/home} + '#catalog'">Produk</a>
+            <a href="/customer/cart" th:href="@{/customer/cart}">Keranjang</a>
+            <a class="selected" href="/customer/transactions" th:href="@{/customer/transactions}">Riwayat</a>
+            <a href="/logout" th:href="@{/logout}">Keluar ↗</a>
+        </nav>
+    </header>
+
+    <main class="container transaction-detail-page">
+        <div class="transaction-heading">
+            <a class="back-link" href="/customer/transactions" th:href="@{/customer/transactions}">← Kembali ke Riwayat</a>
+            <span class="eyebrow dark">CUSTOMER SPACE / DETAIL PESANAN</span>
+            <h1 class="page-title">Detail Transaksi</h1>
+            <p class="muted">Informasi lengkap pesanan dan rincian pembelian kamu.</p>
         </div>
-    </section>
 
-    <a th:href="@{/customer/transactions}" class="button">
-        Kembali ke Riwayat Transaksi
-    </a>
+        <div class="detail-content">
+            <section class="detail-section" aria-labelledby="order-information-title">
+                <h2 id="order-information-title">Informasi Pesanan</h2>
 
-</main>
+                <div class="order-details-list">
+                    <div class="detail-field">
+                        <small>Nomor Invoice</small>
+                        <strong th:text="${transaction.invoiceNumber}">INV-0001</strong>
+                    </div>
 
+                    <div class="detail-field">
+                        <small>Tanggal Transaksi</small>
+                        <strong th:text="${#temporals.format(transaction.transactionDate, 'dd-MM-yyyy HH:mm')}">08-12-2026</strong>
+                    </div>
+
+                    <div class="detail-field">
+                        <small>Metode Pembayaran</small>
+                        <strong th:text="${transaction.paymentMethod}">Transfer Bank</strong>
+                    </div>
+
+                    <div class="detail-field">
+                        <small>Status Transaksi</small>
+                        <span class="detail-status" th:text="${transaction.status}">PENDING</span>
+                    </div>
+                </div>
+            </section>
+
+            <aside class="invoice-note" aria-label="Informasi transaksi">
+                <span class="eyebrow dark">PESANAN SAWITMART</span>
+                <h2>Belanja lebih nyaman.</h2>
+                <p>Pantau status pembelian melalui halaman riwayat. Rincian transaksi ini tercatat sesuai data pesanan kamu.</p>
+                <a class="btn btn-outline" href="/customer/transactions" th:href="@{/customer/transactions}">Lihat Riwayat ↗</a>
+            </aside>
+
+            <section class="detail-section product-details" aria-labelledby="product-detail-title">
+                <h2 id="product-detail-title">Rincian Produk</h2>
+
+                <div class="product-table-wrap">
+                    <table class="product-detail-table">
+                        <thead>
+                            <tr>
+                                <th>Nama Produk</th>
+                                <th>Harga</th>
+                                <th>Jumlah</th>
+                                <th>Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="detail : ${transaction.details}">
+                                <td th:text="${detail.product.name}">Nama Produk</td>
+                                <td th:text="${'Rp ' + #numbers.formatDecimal(detail.price, 0, 'POINT', 2, 'COMMA')}">Rp 0</td>
+                                <td th:text="${detail.quantity}">1</td>
+                                <td th:text="${'Rp ' + #numbers.formatDecimal(detail.subtotal, 0, 'POINT', 2, 'COMMA')}">Rp 0</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="order-total">
+                    <span>Total Pembayaran</span>
+                    <span class="total-amount" th:text="${'Rp ' + #numbers.formatDecimal(transaction.total, 0, 'POINT', 2, 'COMMA')}">Rp 0</span>
+                </div>
+            </section>
+        </div>
+
+        <div class="detail-footer-action">
+            <a class="btn btn-primary" href="/customer/transactions" th:href="@{/customer/transactions}">← Kembali ke Riwayat Transaksi</a>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div>
+                <strong>SawitMart.</strong>
+                <p>Marketplace produk olahan kelapa sawit</p>
+            </div>
+            <small>Java 17 · Spring Boot · Thymeleaf</small>
+        </div>
+    </footer>
+
+    <script>
+        const menuBtn = document.getElementById('menuBtn');
+        const mobileNav = document.getElementById('mobileNav');
+
+        if (menuBtn && mobileNav) {
+            menuBtn.addEventListener('click', () => {
+                const isOpen = mobileNav.classList.toggle('open');
+                menuBtn.setAttribute('aria-expanded', String(isOpen));
+            });
+        }
+    </script>
 </body>
 </html>
